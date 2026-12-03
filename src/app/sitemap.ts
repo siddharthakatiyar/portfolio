@@ -1,22 +1,26 @@
-import { MetadataRoute } from "next";
-import { getAllPosts } from "@/lib/blog";
+import type { MetadataRoute } from "next";
+import { getListedPosts, postLastModified } from "@/lib/blog";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.siddhartha.work";
-  
-  const posts = getAllPosts().map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post.meta.pubDate ? new Date(post.meta.pubDate) : new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
+  const posts = getListedPosts();
+  const latest = posts.reduce<Date | null>((max, post) => {
+    const date = postLastModified(post);
+    if (!max || date > max) return date;
+    return max;
+  }, null);
+  const staticLastModified = latest ?? new Date("2026-01-01T00:00:00.000Z");
+
+  const routes: MetadataRoute.Sitemap = [
+    { url: `${siteConfig.url}/`, lastModified: staticLastModified },
+    { url: absoluteUrl("/blog"), lastModified: staticLastModified },
+    { url: absoluteUrl("/about"), lastModified: staticLastModified },
+  ];
+
+  const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: absoluteUrl(`/blog/${post.slug}`),
+    lastModified: postLastModified(post),
   }));
 
-  const routes = ["", "/blog", "/about"].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly" as const,
-    priority: route === "" ? 1 : 0.9,
-  }));
-
-  return [...routes, ...posts];
+  return [...routes, ...postRoutes];
 }

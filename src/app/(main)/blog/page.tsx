@@ -1,15 +1,38 @@
 import { Metadata } from "next";
-import { getAllPosts, getAllTags } from "@/lib/blog";
+import { getListedPosts, getAllTags } from "@/lib/blog";
 import { BlogCard } from "@/components/blog-card";
 import { Badge } from "@/components/ui/badge";
+import { absoluteUrl, siteConfig } from "@/lib/site";
+
+const writingDescription = "Writing about software engineering, security, and learning.";
 
 export const metadata: Metadata = {
-  title: "Blog | Siddhartha Katiyar",
-  description: "Writing about software engineering, security, and learning.",
+  title: "Writing",
+  description: writingDescription,
+  alternates: {
+    canonical: absoluteUrl("/blog"),
+    types: {
+      "application/rss+xml": "/rss.xml",
+    },
+  },
+  openGraph: {
+    title: `Writing | ${siteConfig.name}`,
+    description: writingDescription,
+    url: absoluteUrl("/blog"),
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Writing | ${siteConfig.name}`,
+    description: writingDescription,
+    creator: siteConfig.twitter,
+  },
 };
 
 export default function BlogPage() {
-  const posts = getAllPosts().filter(post => post.meta.status === "published");
+  const posts = getListedPosts();
   const tags = getAllTags();
 
   return (

@@ -5,7 +5,17 @@ import { MDXRemote, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import rehypePrettyCode from "rehype-pretty-code";
-import { getPostBySlug, getPostSlugs, getRelatedPosts } from "@/lib/blog";
+import {
+  canonicalPostUrl,
+  getPostBySlug,
+  getRelatedPosts,
+  getRenderablePosts,
+  isIndexable,
+  isReachable,
+  toIsoString,
+  type Post,
+} from "@/lib/blog";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 import { TableOfContents } from "@/components/table-of-contents";
 import { BlogCard } from "@/components/blog-card";
 import { ReadingProgress } from "@/components/reading-progress";
@@ -21,61 +31,70 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
-  const slugs = getPostSlugs();
-  return slugs.map((slug) => ({
-    slug: slug.replace(/\.mdx$/, ""),
-  }));
+  return getRenderablePosts().map((post) => ({ slug: post.slug }));
+}
+
+function loadPost(slug: string): Post | null {
+  try {
+    return getPostBySlug(slug);
+  } catch {
+    return null;
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  try {
-    const post = getPostBySlug(slug);
-    const postUrl = `https://www.siddhartha.work/blog/${slug}`;
-    const ogImageUrl = `https://www.siddhartha.work/blog/${slug}/opengraph-image`;
-    
-    return {
-      title: post.meta.title,
-      description: post.meta.description,
-      openGraph: {
-        title: post.meta.title,
-        description: post.meta.description,
-        url: postUrl,
-        type: "article",
-        publishedTime: post.meta.pubDate,
-        authors: ["Siddhartha Katiyar"],
-        images: [
-          {
-            url: ogImageUrl,
-            width: 1200,
-            height: 630,
-            alt: post.meta.title,
-          },
-        ],
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: post.meta.title,
-        description: post.meta.description,
-        images: [ogImageUrl],
-      },
-    };
-  } catch {
+  const post = loadPost(slug);
+  if (!post || !isReachable(post)) {
     return {
       title: "Post Not Found",
+      robots: { index: false, follow: false },
     };
   }
+
+  const canonical = canonicalPostUrl(post);
+  const publishedTime = toIsoString(post.meta.pubDate);
+  const modifiedTime = toIsoString(post.meta.updatedAt);
+
+  return {
+    title: post.meta.title,
+    description: post.meta.description,
+    alternates: {
+      canonical,
+      types: {
+        "application/rss+xml": "/rss.xml",
+      },
+    },
+    robots: isIndexable(post)
+      ? { index: true, follow: true }
+      : { index: false, follow: true },
+    openGraph: {
+      title: post.meta.title,
+      description: post.meta.description,
+      url: canonical,
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      type: "article",
+      ...(publishedTime ? { publishedTime } : {}),
+      ...(modifiedTime ? { modifiedTime } : {}),
+      authors: [siteConfig.author.name],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.meta.title,
+      description: post.meta.description,
+      creator: siteConfig.twitter,
+    },
+  };
 }
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  let post;
-  try {
-    post = getPostBySlug(slug);
-  } catch {
-    notFound();
-  }
+  const post = loadPost(slug);
+  if (!post || !isReachable(post)) notFound();
 
   const formattedDate = new Date(post.meta.pubDate).toLocaleDateString("en-US", {
     year: "numeric",
@@ -101,11 +120,11 @@ export default async function BlogPostPage({ params }: Props) {
     "headline": post.meta.title,
     "description": post.meta.description,
     "datePublished": post.meta.pubDate,
-    "dateModified": post.meta.pubDate,
+    "dateModified": post.meta.updatedAt || post.meta.pubDate,
     "author": {
       "@type": "Person",
       "name": "Siddhartha Katiyar",
-      "url": "https://www.siddhartha.work/about"
+      "url": absoluteUrl("/about")
     },
     "publisher": {
       "@type": "Person",
@@ -113,7 +132,7 @@ export default async function BlogPostPage({ params }: Props) {
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://www.siddhartha.work/blog/${slug}`
+      "@id": canonicalPostUrl(post)
     }
   };
 

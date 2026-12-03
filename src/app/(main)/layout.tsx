@@ -7,16 +7,17 @@ import { Footer } from "@/components/footer";
 import { BackgroundParticles } from "@/components/background-particles";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://www.siddhartha.work"),
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Siddhartha Katiyar | Developer Blog & Engineering Portfolio",
-    template: "%s | Siddhartha Katiyar",
+    default: siteConfig.title,
+    template: `%s | ${siteConfig.name}`,
   },
-  description: "Technical deep-dives on backend infrastructure, database engineering, and security tooling. Sharing lessons from building high-performance systems at Jsmon.",
+  description: siteConfig.description,
   keywords: [
     "Siddhartha Katiyar",
     "Systems Engineer",
@@ -28,23 +29,24 @@ export const metadata: Metadata = {
     "Distributed Systems",
     "Next.js Portfolio"
   ],
-  authors: [{ name: "Siddhartha Katiyar", url: "https://www.siddhartha.work" }],
-  creator: "Siddhartha Katiyar",
+  authors: [{ name: siteConfig.author.name, url: siteConfig.url }],
+  creator: siteConfig.author.name,
   openGraph: {
-    title: "Siddhartha Katiyar | Developer Blog",
-    description: "Technical deep-dives on backend infrastructure, database engineering, and security tooling.",
-    url: "https://www.siddhartha.work",
-    siteName: "Siddhartha Katiyar",
-    locale: "en_US",
+    title: siteConfig.ogTitle,
+    description: siteConfig.ogDescription,
+    url: absoluteUrl("/"),
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Siddhartha Katiyar | Developer Blog & Portfolio",
-    description: "Technical deep-dives on backend infrastructure, database engineering, and security tooling.",
-    creator: "@siddharthakat25",
+    title: siteConfig.twitterTitle,
+    description: siteConfig.ogDescription,
+    creator: siteConfig.twitter,
   },
   alternates: {
+    canonical: absoluteUrl("/"),
     types: {
       "application/rss+xml": "/rss.xml",
     },

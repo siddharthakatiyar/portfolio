@@ -4,7 +4,8 @@ import { BlogCard } from "@/components/blog-card";
 import { ScrollFade } from "@/components/scroll-fade";
 import { ScrollIndicator } from "@/components/scroll-indicator";
 import { CinematicHero } from "@/components/cinematic-hero";
-import { getAllPosts } from "@/lib/blog";
+import { getListedPosts } from "@/lib/blog";
+import { siteConfig } from "@/lib/site";
 import { ArrowUpRight, Star, GitFork, Download } from "lucide-react";
 
 async function getNpmStats(pkg: string) {
@@ -32,7 +33,7 @@ async function getGithubStats(repo: string) {
 }
 
 export default async function Home() {
-  const latestPosts = getAllPosts().filter(post => post.meta.status === "published").slice(0, 3);
+  const latestPosts = getListedPosts().slice(0, 3);
 
   const [npmStats, githubStats] = await Promise.all([
     getNpmStats("@siddharthakatiyar/contextos"),
@@ -43,16 +44,16 @@ export default async function Home() {
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Siddhartha Katiyar",
-    "url": "https://www.siddhartha.work",
+    "url": siteConfig.url,
     "jobTitle": "Systems Developer / Software Engineer",
     "worksFor": {
       "@type": "Organization",
       "name": "Jsmon"
     },
     "sameAs": [
-      "https://github.com/siddharthakatiyar",
-      "https://x.com/siddharthakat25",
-      "https://www.linkedin.com/in/siddharthakatiyar/"
+      siteConfig.social.github,
+      siteConfig.social.x,
+      siteConfig.social.linkedin
     ],
     "knowsAbout": [
       "Distributed Systems",

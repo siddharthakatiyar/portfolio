@@ -1,26 +1,41 @@
-import { getAllPosts } from "@/lib/blog";
+import { getListedPosts } from "@/lib/blog";
+import { absoluteUrl, siteConfig } from "@/lib/site";
+
+export const dynamic = "force-static";
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
 
 export async function GET() {
-  const posts = getAllPosts();
+  const posts = getListedPosts();
 
   const rssFeed = `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
   <channel>
-    <title>Siddhartha Katiyar | Developer Blog</title>
-    <link>https://www.siddhartha.work</link>
-    <description>Technical deep-dives on backend infrastructure, database engineering, and security tooling.</description>
+    <title>${escapeXml(siteConfig.ogTitle)}</title>
+    <link>${escapeXml(absoluteUrl("/"))}</link>
+    <description>${escapeXml(siteConfig.ogDescription)}</description>
     <language>en-us</language>
     ${posts
-      .map(
-        (post) => `
+      .map((post) => {
+        const link = absoluteUrl(`/blog/${post.slug}`);
+        const pubDate = new Date(post.meta.pubDate);
+        const published = Number.isNaN(pubDate.getTime()) ? "" : pubDate.toUTCString();
+        return `
     <item>
-      <title>${post.meta.title}</title>
-      <link>https://www.siddhartha.work/blog/${post.slug}</link>
-      <guid>https://www.siddhartha.work/blog/${post.slug}</guid>
-      <pubDate>${new Date(post.meta.pubDate).toUTCString()}</pubDate>
-      <description><![CDATA[${post.meta.description}]]></description>
-    </item>`
-      )
+      <title>${escapeXml(post.meta.title)}</title>
+      <link>${escapeXml(link)}</link>
+      <guid>${escapeXml(link)}</guid>
+      <pubDate>${escapeXml(published)}</pubDate>
+      <description>${escapeXml(post.meta.description)}</description>
+    </item>`;
+      })
       .join("")}
   </channel>
 </rss>`;

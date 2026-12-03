@@ -16,11 +16,34 @@ import {
   Zap,
   FolderGit2
 } from "lucide-react";
+import { absoluteUrl, siteConfig } from "@/lib/site";
+
+const aboutDescription =
+  "Software Engineer at Jsmon specializing in backend infrastructure, security systems, and distributed systems.";
 
 export const metadata: Metadata = {
-  title: "About | Siddhartha Katiyar",
-  description:
-    "Software Engineer at Jsmon specializing in backend infrastructure, security systems, and distributed systems.",
+  title: "About",
+  description: aboutDescription,
+  alternates: {
+    canonical: absoluteUrl("/about"),
+    types: {
+      "application/rss+xml": "/rss.xml",
+    },
+  },
+  openGraph: {
+    title: `About | ${siteConfig.name}`,
+    description: aboutDescription,
+    url: absoluteUrl("/about"),
+    siteName: siteConfig.name,
+    locale: siteConfig.locale,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `About | ${siteConfig.name}`,
+    description: aboutDescription,
+    creator: siteConfig.twitter,
+  },
 };
 
 const interests = [
