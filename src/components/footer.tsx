@@ -50,7 +50,7 @@ export function Footer() {
               <li><Link href="/about" className="hover:text-foreground">About</Link></li>
             </ul>
           </div>
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
+          <div id="subscribe" className="flex flex-col items-center md:items-start text-center md:text-left scroll-mt-24">
             <h3 className="font-bold mb-4">Subscribe to my newsletter</h3>
             <p className="text-muted-foreground text-sm mb-4 max-w-xs">
               Get an email whenever I write a new post. No spam, ever.

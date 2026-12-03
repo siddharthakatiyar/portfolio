@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import {
   terminalData,
   availableCommands,
@@ -26,9 +26,12 @@ type HistoryItem = {
   isBoot?: boolean;
 };
 
-interface TerminalProps {
-  onBootComplete?: () => void;
-}
+const BOOT_FLAG = "terminal-booted";
+const WELCOME_LINE = "Welcome.\n\nType `help` for commands, or `repo` for source code.";
+
+const finishedBoot: HistoryItem[] = [
+  { command: WELCOME_LINE, cwd: "~", isBoot: true },
+];
 
 // ─── Filesystem Helpers ─────────────────────────────────────────────
 
@@ -68,10 +71,12 @@ function getLsItems(path: string): string[] {
 
 // ─── Component ──────────────────────────────────────────────────────
 
-export function Terminal({ onBootComplete }: TerminalProps = {}) {
-  const [history, setHistory] = useState<HistoryItem[]>([]);
+export function Terminal() {
+  // The finished transcript is the server render. Boot only replaces it on the
+  // client, before paint, so hydration matches and the hero never waits.
+  const [history, setHistory] = useState<HistoryItem[]>(finishedBoot);
   const [input, setInput] = useState("");
-  const [isBooting, setIsBooting] = useState(true);
+  const [isBooting, setIsBooting] = useState(false);
   const [isExecuting, setIsExecuting] = useState(false);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -79,10 +84,6 @@ export function Terminal({ onBootComplete }: TerminalProps = {}) {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const onBootCompleteRef = useRef(onBootComplete);
-  useEffect(() => {
-    onBootCompleteRef.current = onBootComplete;
-  }, [onBootComplete]);
 
   // Scroll to bottom on every change
   useEffect(() => {
@@ -91,16 +92,25 @@ export function Terminal({ onBootComplete }: TerminalProps = {}) {
     }
   }, [history, input]);
 
-  // Boot sequence
-  useEffect(() => {
-    let isCancelled = false;
+  // Boot sequence — inside the terminal window, first visit only.
+  useLayoutEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let alreadyBooted = false;
+    try {
+      alreadyBooted = window.localStorage.getItem(BOOT_FLAG) === "1";
+    } catch {
+      alreadyBooted = true;
+    }
+    if (reduceMotion || alreadyBooted) return;
+
+    let cancelled = false;
+    const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
     const bootSequence = async () => {
-      const delay = (ms: number) => new Promise((res) => setTimeout(res, ms));
-
+      setIsBooting(true);
       setHistory([{ command: "Initializing portfolio...", cwd: "~", isBoot: true }]);
-      await delay(300);
-      if (isCancelled) return;
+      await delay(60);
+      if (cancelled) return;
 
       setHistory((h) => [
         ...h,
@@ -109,8 +119,8 @@ export function Terminal({ onBootComplete }: TerminalProps = {}) {
 
       const barLength = 20;
       for (let i = 1; i <= 10; i++) {
-        await delay(30);
-        if (isCancelled) return;
+        await delay(20);
+        if (cancelled) return;
         const progress = i * 10;
         const filled = Math.floor((progress / 100) * barLength);
         const bar = "█".repeat(filled) + " ".repeat(barLength - filled);
@@ -125,8 +135,8 @@ export function Terminal({ onBootComplete }: TerminalProps = {}) {
         });
       }
 
-      await delay(200);
-      if (isCancelled) return;
+      await delay(60);
+      if (cancelled) return;
 
       setHistory((h) => [
         ...h,
@@ -135,8 +145,8 @@ export function Terminal({ onBootComplete }: TerminalProps = {}) {
 
       const services = ["✓ PostgreSQL", "✓ Redis", "✓ Queue Workers", "✓ AI Context Engine"];
       for (const service of services) {
-        await delay(150);
-        if (isCancelled) return;
+        await delay(70);
+        if (cancelled) return;
         setHistory((h) => {
           const newH = [...h];
           newH[newH.length - 1] = {
@@ -148,20 +158,21 @@ export function Terminal({ onBootComplete }: TerminalProps = {}) {
         });
       }
 
-      await delay(400);
-      if (isCancelled) return;
+      await delay(120);
+      if (cancelled) return;
 
-      setHistory((h) => [
-        ...h,
-        { command: "Welcome.\n\nType `help` for commands, or `repo` for source code.", cwd: "~", isBoot: true },
-      ]);
+      try {
+        window.localStorage.setItem(BOOT_FLAG, "1");
+      } catch {
+        // Storage can be blocked; the animation still finishes.
+      }
+      setHistory(finishedBoot);
       setIsBooting(false);
-      onBootCompleteRef.current?.();
     };
 
-    bootSequence();
+    void bootSequence();
     return () => {
-      isCancelled = true;
+      cancelled = true;
     };
   }, []);
 
