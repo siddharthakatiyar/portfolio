@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { MDXRemote } from "next-mdx-remote/rsc";
+import { MDXRemote, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import rehypePrettyCode from "rehype-pretty-code";
@@ -15,7 +15,7 @@ import { MDXCodeBlock } from "@/components/mdx-code-block";
 import { ViewCounter } from "@/components/view-counter";
 import Link from "next/link";
 import { Icons } from "@/components/icons";
-import { useMDXComponents } from "../../../../../mdx-components";
+import { mdxComponents } from "../../../../../mdx-components";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         images: [ogImageUrl],
       },
     };
-  } catch (e) {
+  } catch {
     return {
       title: "Post Not Found",
     };
@@ -73,7 +73,7 @@ export default async function BlogPostPage({ params }: Props) {
   let post;
   try {
     post = getPostBySlug(slug);
-  } catch (e) {
+  } catch {
     notFound();
   }
 
@@ -83,7 +83,7 @@ export default async function BlogPostPage({ params }: Props) {
     day: "numeric",
   });
 
-  const options = {
+  const options: MDXRemoteProps["options"] = {
     mdxOptions: {
       remarkPlugins: [remarkGfm],
       rehypePlugins: [
@@ -92,8 +92,6 @@ export default async function BlogPostPage({ params }: Props) {
       ],
     },
   };
-
-  const components = useMDXComponents({});
 
   const relatedPosts = getRelatedPosts(post.slug, post.meta.tags, 2);
 
@@ -203,10 +201,10 @@ export default async function BlogPostPage({ params }: Props) {
             <MDXCodeBlock />
 
             <div className="prose prose-neutral dark:prose-invert max-w-none prose-base md:prose-lg">
-              <MDXRemote 
-                source={post.content} 
-                options={options as any} 
-                components={components}
+              <MDXRemote
+                source={post.content}
+                options={options}
+                components={mdxComponents}
               />
             </div>
             

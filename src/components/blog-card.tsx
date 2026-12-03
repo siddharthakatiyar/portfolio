@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -26,10 +27,12 @@ export function BlogCard({ title, description, pubDate, slug, tags, readingTime,
         <CardHeader className="pb-3">
           {coverImage && (
             <div className="mb-4 relative w-full h-32 md:h-40 rounded-md overflow-hidden border border-border/50">
-              <img
+              <Image
                 src={coverImage}
                 alt={title}
-                className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105"
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
             </div>
           )}

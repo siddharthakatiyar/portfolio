@@ -10,7 +10,7 @@ export interface PostMeta {
   pubDate: string;
   tags: string[];
   status?: string;
-  jsonLd?: any;
+  jsonLd?: unknown;
   readingTime: number;
   coverImage?: string;
 }

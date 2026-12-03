@@ -1,41 +1,60 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
+
+type Heading = { id: string; text: string; level: number };
+
+const EMPTY_HEADINGS: Heading[] = [];
+
+function readHeadings(): Heading[] {
+  return Array.from(document.querySelectorAll(".prose h2, .prose h3")).map((element) => ({
+    id: element.id,
+    text: element.textContent || "",
+    level: Number(element.tagName.charAt(1)),
+  }));
+}
 
 export function TableOfContents() {
-  const [headings, setHeadings] = useState<{ id: string; text: string; level: number }[]>([]);
-  const [activeId, setActiveId] = useState<string>("");
+  const headingsCache = useRef<Heading[] | null>(null);
+  const activeIdRef = useRef("");
 
-  useEffect(() => {
-    // Find all h2 and h3 elements within the prose content
-    const elements = Array.from(document.querySelectorAll(".prose h2, .prose h3"))
-      .map((element) => ({
-        id: element.id,
-        text: element.textContent || "",
-        level: Number(element.tagName.charAt(1)),
-      }));
-    
-    setHeadings(elements);
+  const headings = useSyncExternalStore(
+    () => () => {},
+    () => {
+      if (headingsCache.current === null) {
+        headingsCache.current = readHeadings();
+      }
+      return headingsCache.current;
+    },
+    () => EMPTY_HEADINGS,
+  );
 
-    // Setup intersection observer for highlighting active section
+  const subscribeActive = useCallback((onStoreChange: () => void) => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
+          if (entry.isIntersecting && activeIdRef.current !== entry.target.id) {
+            activeIdRef.current = entry.target.id;
+            onStoreChange();
           }
         });
       },
-      { rootMargin: "0% 0% -80% 0%" }
+      { rootMargin: "0% 0% -80% 0%" },
     );
 
-    elements.forEach(({ id }) => {
+    headings.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [headings]);
+
+  const activeId = useSyncExternalStore(
+    subscribeActive,
+    () => activeIdRef.current,
+    () => "",
+  );
 
   if (headings.length === 0) return null;
 

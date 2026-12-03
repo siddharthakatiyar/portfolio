@@ -14,7 +14,7 @@ async function getNpmStats(pkg: string) {
     });
     if (!res.ok) return null;
     return await res.json();
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -26,7 +26,7 @@ async function getGithubStats(repo: string) {
     });
     if (!res.ok) return null;
     return await res.json();
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -170,7 +170,7 @@ export default async function Home() {
           <section className="max-w-3xl mx-auto text-center pb-8">
             <div className="glass-panel rounded-3xl p-8 md:p-12 inline-block">
               <p className="text-xl md:text-2xl leading-relaxed text-muted-foreground mb-8">
-                I'm interested in how AI changes the way software systems are designed, maintained, and scaled — especially around memory, reliability, and developer workflows.
+                I’m interested in how AI changes the way software systems are designed, maintained, and scaled — especially around memory, reliability, and developer workflows.
               </p>
               <Link href="/about" className="inline-flex items-center justify-center text-primary font-medium hover:underline text-lg group">
                 More about my background 
@@ -217,10 +217,10 @@ export default async function Home() {
             <div className="absolute -inset-1 bg-linear-to-r from-primary to-primary-foreground opacity-25 blur-3xl group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
             <div className="relative bg-card/50 backdrop-blur-xl border border-border/50 rounded-3xl p-8 md:p-16 shadow-2xl">
               <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-6">
-                Let's build something together.
+                Let’s build something together.
               </h2>
               <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto leading-relaxed">
-                I'm open to freelance projects, consulting, and interesting collaborations. If you have a backend infrastructure challenge or a security project — let's talk.
+                I’m open to freelance projects, consulting, and interesting collaborations. If you have a backend infrastructure challenge or a security project — let’s talk.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button 

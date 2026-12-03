@@ -1,20 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { sounds } from "@/lib/sounds";
 
-export function SoundToggle() {
-  const [enabled, setEnabled] = useState(false);
-  const [mounted, setMounted] = useState(false);
+function subscribeEnabled(onStoreChange: () => void) {
+  if (!sounds) return () => {};
+  return sounds.subscribe(onStoreChange);
+}
 
-  useEffect(() => {
-    setMounted(true);
-    if (sounds) {
-      setEnabled(sounds.isEnabled);
-    }
-  }, []);
+export function SoundToggle() {
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const enabled = useSyncExternalStore(
+    subscribeEnabled,
+    () => sounds?.isEnabled ?? false,
+    () => false,
+  );
 
   if (!mounted) {
     return (
@@ -26,10 +32,7 @@ export function SoundToggle() {
   }
 
   const toggleSound = () => {
-    if (sounds) {
-      const isNowEnabled = sounds.toggle();
-      setEnabled(isNowEnabled);
-    }
+    sounds?.toggle();
   };
 
   return (
