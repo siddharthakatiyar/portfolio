@@ -8,7 +8,7 @@ export function CinematicHero() {
     <section className="relative container mx-auto max-w-screen-2xl px-4 md:px-8 flex flex-col items-center justify-center min-h-[calc(100vh-3.5rem)] snap-start snap-always py-20 lg:py-0 overflow-hidden">
       <div className="flex w-full items-center justify-center gap-12 flex-col lg:flex-row">
         <div className="max-w-xl text-center lg:text-left flex-1 mt-10 lg:mt-0">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
+          <h1 className="text-4xl md:text-5xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-bold tracking-tight mb-6 leading-tight text-balance">
             Backend systems, and the infrastructure AI agents run on.
           </h1>
           <p className="text-base md:text-xl text-muted-foreground mb-10 font-medium">

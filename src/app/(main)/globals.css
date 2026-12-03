@@ -271,3 +271,13 @@
 .prose :where(a):not(:where(.not-prose, .not-prose *)) {
   @apply no-underline text-primary hover:underline underline-offset-4 transition-all font-medium;
 }
+
+/* Inline code: the typography plugin wraps it in literal backticks; use a subtle pill instead */
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
+}
+
+.prose :not(pre) > code {
+  @apply rounded-md bg-muted/60 px-1.5 py-0.5 text-[0.875em] font-medium;
+}
