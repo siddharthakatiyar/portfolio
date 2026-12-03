@@ -6,12 +6,29 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Icons } from "@/components/icons";
+import { profile } from "@/content";
+import { FolderGit2, Layers, Mail } from "lucide-react";
 
 const routes = [
-  { href: "/", label: "Home" },
-  { href: "/blog", label: "Blog" },
+  { href: "/blog", label: "Writing" },
+  { href: "/projects", label: "Projects" },
+  { href: "/topics", label: "Topics" },
   { href: "/about", label: "About" },
 ];
+
+const mobileRoutes = [{ href: "/", label: "Home" }, ...routes];
+
+const routeIcons = {
+  "/": Icons.home,
+  "/blog": Icons.blog,
+  "/projects": FolderGit2,
+  "/topics": Layers,
+  "/about": Icons.user,
+} as const;
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+}
 
 export function Header() {
   const pathname = usePathname();
@@ -28,10 +45,9 @@ export function Header() {
               <Link
                 key={route.href}
                 href={route.href}
+                aria-current={isActive(pathname, route.href) ? "page" : undefined}
                 className={`transition-colors hover:text-foreground/80 ${
-                  pathname === route.href || (route.href !== "/" && pathname.startsWith(route.href))
-                    ? "text-foreground"
-                    : "text-foreground/60"
+                  isActive(pathname, route.href) ? "text-foreground" : "text-foreground/60"
                 }`}
               >
                 {route.label}
@@ -47,6 +63,15 @@ export function Header() {
           </Link>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            render={<Link href="#subscribe" />}
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            className="hidden md:inline-flex"
+          >
+            Subscribe
+          </Button>
           <ThemeToggle />
           <Sheet>
             <SheetTrigger
@@ -67,14 +92,14 @@ export function Header() {
               
               <div className="flex-1 overflow-y-auto py-6 px-4">
                 <nav className="flex flex-col space-y-4">
-                  {routes.map((route) => {
-                    const Icon = route.href === "/" ? Icons.home : route.href === "/blog" ? Icons.blog : Icons.user;
+                  {mobileRoutes.map((route) => {
+                    const Icon = routeIcons[route.href as keyof typeof routeIcons];
                     return (
                       <Link
                         key={route.href}
                         href={route.href}
                         className={`flex items-center gap-4 px-4 py-3 rounded-lg text-lg font-medium transition-all ${
-                          pathname === route.href 
+                          isActive(pathname, route.href)
                             ? "bg-primary/10 text-primary" 
                             : "text-muted-foreground hover:bg-muted hover:text-foreground"
                         }`}
@@ -84,6 +109,13 @@ export function Header() {
                       </Link>
                     );
                   })}
+                  <Link
+                    href="#subscribe"
+                    className="flex items-center gap-4 px-4 py-3 rounded-lg text-lg font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
+                  >
+                    <Mail className="h-5 w-5" />
+                    Subscribe
+                  </Link>
                 </nav>
               </div>
 
@@ -92,13 +124,13 @@ export function Header() {
                   <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground/50">Connect</span>
                 </div>
                 <div className="flex gap-6">
-                  <Link href="https://github.com/siddharthakatiyar" target="_blank" className="text-muted-foreground hover:text-foreground transition-colors">
+                  <Link href={profile.social.github} target="_blank" className="text-muted-foreground hover:text-foreground transition-colors">
                     <Icons.gitHub className="h-5 w-5" />
                   </Link>
-                  <Link href="https://x.com/siddharthakat25" target="_blank" className="text-muted-foreground hover:text-foreground transition-colors">
+                  <Link href={profile.social.x} target="_blank" className="text-muted-foreground hover:text-foreground transition-colors">
                     <Icons.twitter className="h-5 w-5" />
                   </Link>
-                  <Link href="https://www.linkedin.com/in/siddharthakatiyar/" target="_blank" className="text-muted-foreground hover:text-foreground transition-colors">
+                  <Link href={profile.social.linkedin} target="_blank" className="text-muted-foreground hover:text-foreground transition-colors">
                     <Icons.linkedin className="h-5 w-5" />
                   </Link>
                 </div>

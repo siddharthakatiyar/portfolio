@@ -1,7 +1,7 @@
 import { Metadata } from "next";
-import { getListedPosts, getAllTags } from "@/lib/blog";
+import { getListedPosts, getIndexableTopics } from "@/lib/blog";
 import { BlogCard } from "@/components/blog-card";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
 const writingDescription = "Writing about software engineering, security, and learning.";
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   const posts = getListedPosts();
-  const tags = getAllTags();
+  const topics = getIndexableTopics();
 
   return (
     <div className="container mx-auto max-w-screen-2xl px-4 md:px-8 py-16 md:py-24">
@@ -47,18 +47,25 @@ export default function BlogPage() {
       </div>
 
       <div className="flex flex-col gap-10">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-4 border-b border-border/50">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 shrink-0 mr-1">Tags:</span>
-          {tags?.map((tag) => (
-            <Badge 
-              key={tag} 
-              variant="secondary" 
-              className="font-medium text-[10px] uppercase tracking-wider px-2 py-0 cursor-pointer hover:bg-primary hover:text-primary-foreground transition-all shrink-0"
-            >
-              {tag}
-            </Badge>
-          ))}
-        </div>
+        {topics.length > 0 && (
+          <nav
+            aria-label="Browse by topic"
+            className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-4 border-b border-border/50"
+          >
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 shrink-0 mr-1">
+              Topics:
+            </span>
+            {topics.map((topic) => (
+              <Link
+                key={topic.slug}
+                href={`/topics/${topic.slug}`}
+                className="text-xs font-medium rounded-md border border-border/60 bg-secondary px-2.5 py-1 text-secondary-foreground hover:bg-primary hover:text-primary-foreground transition-colors"
+              >
+                {topic.name}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         <main>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">

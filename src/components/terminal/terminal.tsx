@@ -8,6 +8,7 @@ import {
   projects,
   type FSNode,
 } from "@/lib/terminal-data";
+import { profile } from "@/content";
 import { TerminalOutput } from "./terminal-output";
 import { TerminalToolbar } from "./terminal-toolbar";
 import { sounds } from "@/lib/sounds";
@@ -328,7 +329,7 @@ export function Terminal() {
             output = "Opening resume.pdf...\n\n✓ Success";
             setTimeout(() => {
               window.open(
-                "https://drive.google.com/uc?export=download&id=1329MhUVB6r8BQlW9ZNsfXzXcp71cB9Pl",
+                profile.resumeUrl,
                 "_blank"
               );
             }, 500);
@@ -342,9 +343,9 @@ export function Terminal() {
       case "repo":
       case "source": {
         await delay(300);
-        output = `Curious how this works?\nCheck out the source code on GitHub:\n\nhttps://github.com/siddharthakatiyar/portfolio\n\n✓ Opening repository...`;
+        output = `Curious how this works?\nCheck out the source code on GitHub:\n\n${profile.siteRepo}\n\n✓ Opening repository...`;
         setTimeout(() => {
-          window.open("https://github.com/siddharthakatiyar/portfolio", "_blank");
+          window.open(profile.siteRepo, "_blank");
         }, 800);
         break;
       }
@@ -389,7 +390,7 @@ Shell commands
 whoami  pwd  ls  cd  cat
 
 Shortcuts
-open contextos  open throttlex  open jsmon`;
+${projects.map((p) => `open ${p.id}`).join("  ")}`;
         break;
       }
 
@@ -412,17 +413,10 @@ open contextos  open throttlex  open jsmon`;
         await delay(400);
         output = `Projects
 
-> ContextOS
-  AI Context Engine
-
-> ThrottleX
-  Distributed Rate Limiter
-
-> Jsmon
-  Attack Surface Management
+${projects.map((p) => `> ${p.title}\n  ${p.description}`).join("\n\n")}
 
 Type  open <name>  for details.
-e.g.  open contextos`;
+e.g.  open ${projects[0].id}`;
         break;
       }
 
@@ -493,7 +487,7 @@ e.g.  open contextos`;
         output = "Opening resume.pdf...\n\n✓ Success";
         setTimeout(() => {
           window.open(
-            "https://drive.google.com/uc?export=download&id=1329MhUVB6r8BQlW9ZNsfXzXcp71cB9Pl",
+            profile.resumeUrl,
             "_blank"
           );
         }, 500);
@@ -503,20 +497,20 @@ e.g.  open contextos`;
       case "github": {
         await delay(300);
         output = "Opening GitHub...\n\n✓ Redirecting";
-        setTimeout(() => { window.open("https://github.com/siddharthakatiyar", "_blank"); }, 500);
+        setTimeout(() => { window.open(profile.social.github, "_blank"); }, 500);
         break;
       }
 
       case "linkedin": {
         await delay(300);
         output = "Opening LinkedIn...\n\n✓ Redirecting";
-        setTimeout(() => { window.open("https://www.linkedin.com/in/siddharthakatiyar/", "_blank"); }, 500);
+        setTimeout(() => { window.open(profile.social.linkedin, "_blank"); }, 500);
         break;
       }
 
       case "contact": {
-        output = "siddharthakatiyar25@gmail.com";
-        setTimeout(() => { window.location.href = "mailto:siddharthakatiyar25@gmail.com"; }, 500);
+        output = profile.email;
+        setTimeout(() => { window.location.href = `mailto:${profile.email}`; }, 500);
         break;
       }
 
@@ -658,7 +652,7 @@ Focus:    Distributed Systems`;
           siddhartha — bash — 80x24
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Link href="https://github.com/siddharthakatiyar/portfolio" target="_blank" className="text-muted-foreground hover:text-foreground transition-colors" title="View Source on GitHub">
+          <Link href={profile.siteRepo} target="_blank" className="text-muted-foreground hover:text-foreground transition-colors" title="View Source on GitHub">
             <Icons.gitHub className="h-[1.1rem] w-[1.1rem]" />
           </Link>
           <SoundToggle />

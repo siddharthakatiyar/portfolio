@@ -8,6 +8,8 @@ import { BackgroundParticles } from "@/components/background-particles";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { absoluteUrl, siteConfig } from "@/lib/site";
+import { profile } from "@/content";
+import "@/content/validate";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -19,15 +21,12 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   keywords: [
-    "Siddhartha Katiyar",
-    "Systems Engineer",
-    "Backend Developer",
-    "Go",
-    "Database Engineering",
-    "Rate Limiting",
-    "ThrottleX",
-    "Distributed Systems",
-    "Next.js Portfolio"
+    profile.name,
+    "Backend engineering",
+    "Distributed systems",
+    "Infrastructure",
+    "AI agent infrastructure",
+    "ContextOS",
   ],
   authors: [{ name: siteConfig.author.name, url: siteConfig.url }],
   creator: siteConfig.author.name,
