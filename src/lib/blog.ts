@@ -92,7 +92,8 @@ function byPublishedDesc(a: Post, b: Post): number {
 }
 
 /** Every post on disk, including drafts and archived posts. */
-export function getAllPosts(): Post[] {
+/** Every post on disk, including drafts and archived ones. Do not call from public pages; use getListedPosts()/getRenderablePosts(). */
+function getEveryPost(): Post[] {
   return getPostSlugs()
     .map((slug) => getPostBySlug(slug))
     .sort(byPublishedDesc);
@@ -119,11 +120,11 @@ export function isReachable(post: Post): boolean {
 }
 
 export function getListedPosts(): Post[] {
-  return getAllPosts().filter(isIndexable);
+  return getEveryPost().filter(isIndexable);
 }
 
 export function getRenderablePosts(): Post[] {
-  return getAllPosts().filter(isReachable);
+  return getEveryPost().filter(isReachable);
 }
 
 export function canonicalPostUrl(post: Post): string {

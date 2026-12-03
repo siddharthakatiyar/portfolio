@@ -115,10 +115,15 @@ for (const file of htmlFiles) {
     assertWww(canonical[0], `${rel} canonical`);
   }
 
+  if (ogUrl.length !== 1) fail(`${rel} has ${ogUrl.length} og:url tags (expected 1)`);
   for (const url of ogUrl) assertWww(url, `${rel} og:url`);
-  if (ogImage.length === 0) fail(`${rel} has no og:image`);
+  if (ogImage.length !== 1) fail(`${rel} has ${ogImage.length} og:image tags (expected 1)`);
   for (const url of ogImage) assertWww(url, `${rel} og:image`);
+  if (twitterImage.length !== 1) fail(`${rel} has ${twitterImage.length} twitter:image tags (expected 1)`);
   for (const url of twitterImage) assertWww(url, `${rel} twitter:image`);
+  if (metaValues(html, "description").filter(Boolean).length !== 1) {
+    fail(`${rel} needs exactly one non-empty meta description`);
+  }
 
   pageReport.push({
     rel,
@@ -174,6 +179,33 @@ if (fs.existsSync(sitemapPath)) {
     if (post.status === "published" && !listed) fail(`Published post missing from sitemap: ${post.slug}`);
     if ((post.status === "archived" || post.status === "draft") && listed) {
       fail(`${post.status} post is in the sitemap: ${post.slug}`);
+    }
+  }
+}
+
+const rssPath = path.join(appDir, "rss.xml.body");
+if (!fs.existsSync(rssPath)) {
+  fail(`Missing ${rssPath}`);
+} else {
+  const xml = fs.readFileSync(rssPath, "utf8");
+  // Well-formedness: no bare ampersands, no stray "<" inside text, balanced item tags.
+  const withoutCdata = xml.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "");
+  if (/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/i.test(withoutCdata)) {
+    fail("rss.xml contains an unescaped ampersand");
+  }
+  const opens = (xml.match(/<item>/g) ?? []).length;
+  const closes = (xml.match(/<\/item>/g) ?? []).length;
+  if (opens !== closes) fail(`rss.xml has unbalanced <item> tags (${opens}/${closes})`);
+  for (const title of [...xml.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => m[1])) {
+    if (!title.startsWith("<![CDATA[") && /[<>]/.test(title)) fail(`rss.xml title has unescaped markup: ${title}`);
+  }
+  const links = [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((match) => decode(match[1].trim()));
+  for (const post of posts) {
+    const loc = `${origin}/blog/${post.slug}`;
+    const listed = links.includes(loc);
+    if (post.status === "published" && !listed) fail(`Published post missing from rss.xml: ${post.slug}`);
+    if ((post.status === "archived" || post.status === "draft") && listed) {
+      fail(`${post.status} post is in rss.xml: ${post.slug}`);
     }
   }
 }

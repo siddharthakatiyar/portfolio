@@ -51,5 +51,6 @@ export function canonicalUrl(raw: string | undefined, fallback: string): string 
     return fallback;
   }
   const pathname = url.pathname.replace(/\/+$/, "") || "/";
-  return absoluteUrl(`${pathname}${url.search}`);
+  // Query strings and hashes are dropped: a canonical URL must be the clean page URL.
+  return absoluteUrl(pathname);
 }

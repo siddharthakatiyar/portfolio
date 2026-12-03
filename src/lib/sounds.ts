@@ -21,9 +21,13 @@ class SoundEngine {
   constructor() {
     // Attempt to hydrate from localStorage if available
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("sounds-enabled");
-      if (stored !== null) {
-        this.isEnabled = stored === "true";
+      try {
+        const stored = localStorage.getItem("sounds-enabled");
+        if (stored !== null) {
+          this.isEnabled = stored === "true";
+        }
+      } catch {
+        // Storage can be blocked (private mode, site data disabled); keep the default.
       }
     }
   }
@@ -31,7 +35,11 @@ class SoundEngine {
   toggle() {
     this.isEnabled = !this.isEnabled;
     if (typeof window !== "undefined") {
-      localStorage.setItem("sounds-enabled", String(this.isEnabled));
+      try {
+        localStorage.setItem("sounds-enabled", String(this.isEnabled));
+      } catch {
+        // Ignore: the preference just will not persist.
+      }
     }
     if (this.isEnabled) {
       this.init();
