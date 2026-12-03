@@ -1,20 +1,19 @@
 import type { MDXComponents } from "mdx/types";
-import Image, { ImageProps } from "next/image";
+import Image, { type ImageProps } from "next/image";
 
 import { Callout } from "@/components/callout";
 import { StatCard, StatCards } from "@/components/stat-card";
 import { ComparisonTable, ComparisonHeader, ComparisonRow } from "@/components/comparison-table";
-import { SystemDiagram, GraphDiagram, Tradeoff, TokenEfficiencyChart, CodeBlock, Quote, Timeline } from "@/components/technical-blog";
-// This file is required to use MDX in `app` directory.
-export function useMDXComponents(components: MDXComponents): MDXComponents {
-  return {
-    // Allows customizing built-in components, e.g. to add styling.
-    img: (props) => (
+import { SystemDiagram, GraphDiagram, Tradeoff, TokenEfficiencyChart, Quote } from "@/components/technical-blog";
+
+export const mdxComponents: MDXComponents = {
+    img: ({ alt = "", ...props }) => (
       <Image
         sizes="100vw"
         style={{ width: "100%", height: "auto" }}
         className="rounded-xl border border-border my-8"
         {...(props as ImageProps)}
+        alt={alt}
       />
     ),
     h1: () => null, // The title is already rendered by the page header
@@ -37,9 +36,5 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     GraphDiagram,
     Tradeoff,
     TokenEfficiencyChart,
-    CodeBlock,
     Quote,
-    Timeline,
-    ...components,
-  };
-}
+};

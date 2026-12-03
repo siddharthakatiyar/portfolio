@@ -79,6 +79,10 @@ export function Terminal({ onBootComplete }: TerminalProps = {}) {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const onBootCompleteRef = useRef(onBootComplete);
+  useEffect(() => {
+    onBootCompleteRef.current = onBootComplete;
+  }, [onBootComplete]);
 
   // Scroll to bottom on every change
   useEffect(() => {
@@ -152,9 +156,7 @@ export function Terminal({ onBootComplete }: TerminalProps = {}) {
         { command: "Welcome.\n\nType `help` for commands, or `repo` for source code.", cwd: "~", isBoot: true },
       ]);
       setIsBooting(false);
-      if (onBootComplete) {
-        onBootComplete();
-      }
+      onBootCompleteRef.current?.();
     };
 
     bootSequence();
@@ -433,15 +435,20 @@ e.g.  open contextos`;
 
         try {
           const res = await fetch("/api/terminal-blog");
-          const posts = await res.json();
-          
+          const posts = (await res.json()) as Array<{
+            date: string;
+            readingTime: number;
+            title: string;
+            slug: string;
+          }>;
+
           if (!posts.length) {
             output = "No posts found.";
             break;
           }
           
           let out = "Latest Articles\n\n";
-          posts.forEach((p: any) => {
+          posts.forEach((p) => {
             const date = new Date(p.date).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }).toUpperCase();
             out += `${date}  •  ${p.readingTime} min read\n`;
             out += `${p.title}\n`;
@@ -450,7 +457,7 @@ e.g.  open contextos`;
           
           out += "Type  open-post <slug>  to read.";
           output = out;
-        } catch (e) {
+        } catch {
           output = "Failed to fetch posts.";
         }
         break;

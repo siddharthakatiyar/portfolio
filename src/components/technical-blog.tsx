@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React from 'react';
+import { motion } from 'framer-motion';
 
 export function Tradeoff({ title, children }: { title: string, children: React.ReactNode }) {
   return (
@@ -175,21 +175,4 @@ export function TokenEfficiencyChart() {
   );
 }
 
-export function CodeBlock({ title, children }: { title?: string, children: React.ReactNode }) {
-  return (
-    <div className="my-8 rounded-lg overflow-hidden border border-border bg-black shadow-xl">
-      {title && (
-        <div className="flex items-center px-4 py-2 bg-white/5 border-b border-white/10">
-          <div className="text-xs font-mono text-white/50">{title}</div>
-        </div>
-      )}
-      <div className="p-4 overflow-x-auto text-sm font-mono leading-relaxed text-white/90">
-        {children}
-      </div>
-    </div>
-  );
-}
 
-export function Timeline({ children }: { children?: React.ReactNode }) {
-  return <div className="p-4 border rounded-lg text-center text-muted-foreground my-8">{children || "Timeline"}</div>;
-}

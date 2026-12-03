@@ -1,6 +1,5 @@
 import React from "react";
-import { CornerDownLeft, Keyboard, Terminal, ArrowUp, ArrowDown } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { CornerDownLeft, Keyboard, ArrowUp, ArrowDown } from "lucide-react";
 
 interface TerminalToolbarProps {
   inputRef: React.RefObject<HTMLInputElement | null>;

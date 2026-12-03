@@ -8,10 +8,11 @@ export function Comments() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!ref.current) return;
-    
+    const node = ref.current;
+    if (!node) return;
+
     // Clear existing comments if theme changes
-    ref.current.innerHTML = "";
+    node.innerHTML = "";
 
     const script = document.createElement("script");
     script.src = "https://giscus.app/client.js";
@@ -29,12 +30,10 @@ export function Comments() {
     script.crossOrigin = "anonymous";
     script.async = true;
 
-    ref.current.appendChild(script);
+    node.appendChild(script);
 
     return () => {
-      if (ref.current) {
-        ref.current.innerHTML = "";
-      }
+      node.innerHTML = "";
     };
   }, [resolvedTheme]);
 

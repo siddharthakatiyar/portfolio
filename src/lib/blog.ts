@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 
-const contentDir = path.join(process.cwd(), "outstatic/content/posts");
+const contentDir = path.join(process.cwd(), "content/posts");
 
 export interface PostMeta {
   title: string;
@@ -10,7 +10,7 @@ export interface PostMeta {
   pubDate: string;
   tags: string[];
   status?: string;
-  jsonLd?: any;
+  jsonLd?: unknown;
   readingTime: number;
   coverImage?: string;
 }

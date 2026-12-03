@@ -1,8 +1,22 @@
 "use client";
 
+type SoundListener = () => void;
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
-  public isEnabled = false; 
+  public isEnabled = false;
+  private listeners = new Set<SoundListener>();
+
+  subscribe(listener: SoundListener) {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private emit() {
+    this.listeners.forEach((listener) => listener());
+  } 
 
   constructor() {
     // Attempt to hydrate from localStorage if available
@@ -23,15 +37,23 @@ class SoundEngine {
       this.init();
       this.playBoot(); // Play a nice sound to confirm it's on
     }
+    this.emit();
     return this.isEnabled;
   }
 
   init() {
     if (this.ctx) return;
     try {
-      this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    } catch (e) {
-      console.warn("Web Audio API not supported", e);
+      const AudioContextCtor =
+        window.AudioContext ||
+        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextCtor) {
+        console.warn("Web Audio API not supported");
+        return;
+      }
+      this.ctx = new AudioContextCtor();
+    } catch (error) {
+      console.warn("Web Audio API not supported", error);
     }
   }
 
