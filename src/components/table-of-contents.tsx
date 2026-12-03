@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useDomSnapshot } from "@/lib/use-dom-snapshot";
 
 type Heading = { id: string; text: string; level: number };
 
@@ -15,19 +16,9 @@ function readHeadings(): Heading[] {
 }
 
 export function TableOfContents() {
-  const headingsCache = useRef<Heading[] | null>(null);
   const activeIdRef = useRef("");
 
-  const headings = useSyncExternalStore(
-    () => () => {},
-    () => {
-      if (headingsCache.current === null) {
-        headingsCache.current = readHeadings();
-      }
-      return headingsCache.current;
-    },
-    () => EMPTY_HEADINGS,
-  );
+  const headings = useDomSnapshot(readHeadings, EMPTY_HEADINGS);
 
   const subscribeActive = useCallback((onStoreChange: () => void) => {
     const observer = new IntersectionObserver(

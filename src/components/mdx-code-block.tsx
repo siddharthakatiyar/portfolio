@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { CopyButton } from "./copy-button";
+import { useDomSnapshot } from "@/lib/use-dom-snapshot";
 
 type CodeBlockTarget = { element: Element; text: string };
 
@@ -19,18 +19,7 @@ function readCodeBlocks(): CodeBlockTarget[] {
 }
 
 export function MDXCodeBlock() {
-  const cache = useRef<CodeBlockTarget[] | null>(null);
-
-  const blocks = useSyncExternalStore(
-    () => () => {},
-    () => {
-      if (cache.current === null) {
-        cache.current = readCodeBlocks();
-      }
-      return cache.current;
-    },
-    () => EMPTY_BLOCKS,
-  );
+  const blocks = useDomSnapshot(readCodeBlocks, EMPTY_BLOCKS);
 
   if (blocks.length === 0) return null;
 

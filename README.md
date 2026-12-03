@@ -29,7 +29,7 @@ Make sure you have [Node.js](https://nodejs.org/) installed (v20+ recommended).
 
 1. **Clone the repository:**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/siddharthakatiyar/portfolio.git
    cd portfolio
    ```
 
