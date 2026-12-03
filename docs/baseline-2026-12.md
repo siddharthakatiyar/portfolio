@@ -84,3 +84,46 @@ Each `<script src>` in `.next/server/app/<page>.html` was resolved under `.next/
 | `/blog` | 11 | 711.6 KB | 225.2 KB | 94.1 KB |
 
 The three post pages share the same script set, so their JS totals match.
+
+## Phase 1
+
+Recorded on `phase-1/critical` after a clean production build (Next.js 16.5.0, no draft or archived fixtures). JS method is the same as the Phase 0 post-change table.
+
+### Tooling
+
+| Check | Result |
+|---|---|
+| `npm run lint` | 0 errors, 0 warnings |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` | succeeds |
+| `npm run check:seo` | passed, 6 pages |
+
+`/rss.xml` is now static. Post Open Graph images are prerendered per slug. The route table is the three published posts plus `/`, `/about`, `/blog`, `/sitemap.xml`, `/robots.txt`, and the file-convention image routes.
+
+### Production JS
+
+| Page | JS chunks | JS raw | JS gzip | HTML |
+|---|---|---|---|---|
+| `/` | 12 | 736.2 KB | 233.2 KB | 101.4 KB |
+| `/blog/lost-in-codebases` | 12 | 838.2 KB | 265.8 KB | 83.9 KB |
+| `/blog/designing-a-local-first-context-engine` | 12 | 838.2 KB | 265.8 KB | 111.3 KB |
+| `/blog/mongodb-to-postgresql-migration` | 12 | 838.2 KB | 265.8 KB | 172.6 KB |
+| `/about` | 11 | 701.0 KB | 220.3 KB | 119.7 KB |
+| `/blog` | 11 | 711.6 KB | 224.7 KB | 94.1 KB |
+
+Homepage JS dropped because the hero no longer loads `framer-motion`. The hero markup is in the server HTML, so the `/` document grew. Post pages still load `framer-motion` through the MDX diagrams.
+
+### SEO checks
+
+`node scripts/check-seo.mjs` against `.next/server/app` after that build:
+
+- Pass: homepage has exactly one `<h1>`, text `Backend systems, and the infrastructure AI agents run on.`
+- Pass: homepage HTML does not contain the `fixed inset-0 z-[100]` boot overlay
+- Pass: `/`, `/about`, `/blog`, and all three posts have exactly one canonical on `https://www.siddhartha.work`
+- Pass: no `<title>` contains `Siddhartha Katiyar` twice (`About | Siddhartha Katiyar`, `Writing | Siddhartha Katiyar`, post titles use the same template once)
+- Pass: every `og:image` and `twitter:image` is on `https://www.siddhartha.work`
+- Pass: every sitemap `<loc>` starts with `https://www.siddhartha.work/`; published slugs are present; no draft or archived slug is present
+- Pass: `robots.txt` allows `/`, disallows `/api/`, and the Sitemap line is `https://www.siddhartha.work/sitemap.xml`
+- Pass: compiled CSS includes `prose-lg` (110 hits) and `prose-invert` (98 hits), with `prose-lg` h2 at `font-size:1.66667em` and list markers `list-style-type:disc`
+
+Curl against `next start -p 8080` for that build: `/`, `/about`, `/blog`, all three posts, each page's `og:image`, `/rss.xml`, `/sitemap.xml`, `/robots.txt`, and `/api/terminal-blog` returned 200. Image responses were `image/png`. The feed was `application/rss+xml` with 3 items.
