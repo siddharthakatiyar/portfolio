@@ -23,11 +23,11 @@ export function Callout({ children, type = "info", title }: CalloutProps) {
   };
 
   return (
-    <div className={cn("my-6 flex gap-4 rounded-lg border p-4", styles[type])}>
+    <div className={cn("not-prose my-6 flex gap-4 rounded-lg border p-4", styles[type])}>
       <div className="mt-0.5 shrink-0">{icons[type]}</div>
       <div className="flex flex-col gap-1">
         {title && <div className="font-bold text-sm uppercase tracking-tight">{title}</div>}
-        <div className="prose-sm prose-neutral dark:prose-invert">{children}</div>
+        <div className="prose prose-sm prose-neutral dark:prose-invert max-w-none">{children}</div>
       </div>
     </div>
   );

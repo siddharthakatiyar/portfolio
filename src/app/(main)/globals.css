@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -163,10 +164,17 @@
   transform: translateY(0);
 }
 
-/* Typography & MDX Customizations */
-.prose {
+/* Typography & MDX Customizations.
+   Color tokens stay on the site theme. Element scale, lists, and tables come
+   from the typography plugin (including prose-lg / prose-invert). These rules
+   only retune tone and must not reset heading sizes or list markers. */
+.prose,
+.prose-neutral,
+.prose-invert,
+.dark .prose-invert {
   --tw-prose-body: var(--foreground);
   --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
   --tw-prose-links: var(--primary);
   --tw-prose-bold: var(--foreground);
   --tw-prose-counters: var(--muted-foreground);
@@ -180,24 +188,29 @@
   --tw-prose-pre-bg: var(--muted);
   --tw-prose-th-borders: var(--border);
   --tw-prose-td-borders: var(--border);
+  --tw-prose-kbd: var(--foreground);
+  --tw-prose-kbd-shadows: var(--border);
 }
 
-.prose p {
-  line-height: 1.75;
-  margin-bottom: 1.5em;
-  word-wrap: break-word;
+.prose :where(p):not(:where(.not-prose, .not-prose *)) {
+  overflow-wrap: anywhere;
 }
 
-.prose img {
+.prose :where(img):not(:where(.not-prose, .not-prose *)) {
   @apply rounded-xl border border-border/50 max-w-full h-auto;
 }
 
-.prose pre {
+.prose :where(pre):not(:where(.not-prose, .not-prose *)) {
   @apply max-w-full overflow-x-auto;
 }
 
-.prose hr {
-  @apply border-t border-border/60 my-12;
+.prose :where(h2, h3):not(:where(.not-prose, .not-prose *)) {
+  @apply tracking-tight;
+}
+
+/* Inline code inside headings keeps the plugin's em size, but not extra weight. */
+.prose :where(h1, h2, h3, h4) :where(code):not(:where(.not-prose, .not-prose *)) {
+  font-weight: inherit;
 }
 
 /* Rehype Pretty Code Customizations */
@@ -246,14 +259,15 @@
   @apply bg-primary/5 border-l-primary/50;
 }
 
-.prose blockquote {
+.prose :where(blockquote):not(:where(.not-prose, .not-prose *)) {
   @apply border-l-2 border-primary/30 py-1 px-4 rounded-none bg-transparent not-italic text-muted-foreground/80;
 }
 
-.prose h2, .prose h3 {
-  @apply tracking-tight font-semibold;
+.prose :where(blockquote p:first-of-type):not(:where(.not-prose, .not-prose *))::before,
+.prose :where(blockquote p:last-of-type):not(:where(.not-prose, .not-prose *))::after {
+  content: none;
 }
 
-.prose a {
+.prose :where(a):not(:where(.not-prose, .not-prose *)) {
   @apply no-underline text-primary hover:underline underline-offset-4 transition-all font-medium;
 }
