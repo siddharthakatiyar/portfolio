@@ -1,18 +1,23 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { absoluteUrl, canonicalUrl } from "@/lib/site";
 
 const contentDir = path.join(process.cwd(), "content/posts");
+
+export type PostStatus = "published" | "archived" | "draft";
 
 export interface PostMeta {
   title: string;
   description: string;
   pubDate: string;
+  updatedAt?: string;
   tags: string[];
-  status?: string;
+  status?: PostStatus;
   jsonLd?: unknown;
   readingTime: number;
   coverImage?: string;
+  canonicalUrl?: string;
 }
 
 export interface Post {
@@ -23,20 +28,24 @@ export interface Post {
 
 export function getPostSlugs() {
   if (!fs.existsSync(contentDir)) return [];
-  return fs.readdirSync(contentDir).filter((file) => 
+  return fs.readdirSync(contentDir).filter((file) =>
     !file.startsWith(".") && (file.endsWith(".mdx") || file.endsWith(".md"))
   );
 }
 
+function normalizeStatus(status: unknown): PostStatus {
+  if (status === "archived" || status === "draft" || status === "published") return status;
+  return "published";
+}
+
 export function getPostBySlug(slug: string): Post {
   const realSlug = slug.replace(/\.mdx?$/, "");
-  
-  // Try .mdx first, then .md
+
   let fullPath = path.join(contentDir, `${realSlug}.mdx`);
   if (!fs.existsSync(fullPath)) {
     fullPath = path.join(contentDir, `${realSlug}.md`);
   }
-  
+
   const fileContents = fs.readFileSync(fullPath, "utf8");
   const { data, content } = matter(fileContents);
 
@@ -47,38 +56,92 @@ export function getPostBySlug(slug: string): Post {
     slug: realSlug,
     meta: {
       ...data,
+      title: data.title ?? "",
+      description: data.description ?? "",
       pubDate: data.publishedAt || data.pubDate || data.date || "",
+      updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : undefined,
+      canonicalUrl: typeof data.canonicalUrl === "string" ? data.canonicalUrl : undefined,
       tags: data.tags || [],
-      status: data.status || "published", // default to published for old posts
+      status: normalizeStatus(data.status),
       readingTime,
     } as PostMeta,
     content,
   };
 }
 
-export function getAllPosts(): Post[] {
-  const slugs = getPostSlugs();
-  const posts = slugs
+export function publishedTime(post: Post): number {
+  const time = new Date(post.meta.pubDate).getTime();
+  return Number.isNaN(time) ? 0 : time;
+}
+
+export function toIsoString(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return undefined;
+  return new Date(time).toISOString();
+}
+
+/** updatedAt when present, otherwise the published date. Never the build clock. */
+export function postLastModified(post: Post): Date {
+  const iso = toIsoString(post.meta.updatedAt) ?? toIsoString(post.meta.pubDate);
+  return iso ? new Date(iso) : new Date(0);
+}
+
+function byPublishedDesc(a: Post, b: Post): number {
+  return publishedTime(b) - publishedTime(a);
+}
+
+/** Every post on disk, including drafts and archived posts. */
+/** Every post on disk, including drafts and archived ones. Do not call from public pages; use getListedPosts()/getRenderablePosts(). */
+function getEveryPost(): Post[] {
+  return getPostSlugs()
     .map((slug) => getPostBySlug(slug))
-    .filter((post) => post.meta.status === "published" || post.meta.status === "archived") // Show published and archived posts
-    // sort posts by date in descending order
-    .sort((post1, post2) => (post1.meta.pubDate > post2.meta.pubDate ? -1 : 1));
-  return posts;
+    .sort(byPublishedDesc);
+}
+
+/** Published posts: listed, indexed, and included in feeds. */
+export function isIndexable(post: Post): boolean {
+  return (post.meta.status ?? "published") === "published";
+}
+
+export function allowsDraftPreview(): boolean {
+  return process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview";
+}
+
+/**
+ * Reachable at /blog/<slug> in this environment.
+ * Drafts only on local dev and Vercel preview builds.
+ */
+export function isReachable(post: Post): boolean {
+  const status = post.meta.status ?? "published";
+  if (status === "published" || status === "archived") return true;
+  if (status === "draft") return allowsDraftPreview();
+  return false;
+}
+
+export function getListedPosts(): Post[] {
+  return getEveryPost().filter(isIndexable);
+}
+
+export function getRenderablePosts(): Post[] {
+  return getEveryPost().filter(isReachable);
+}
+
+export function canonicalPostUrl(post: Post): string {
+  return canonicalUrl(post.meta.canonicalUrl, absoluteUrl(`/blog/${post.slug}`));
 }
 
 export function getAllTags(): string[] {
-  const posts = getAllPosts();
   const tags = new Set<string>();
-  posts.forEach((post) => {
+  getListedPosts().forEach((post) => {
     post.meta.tags?.forEach((tag) => tags.add(tag));
   });
   return Array.from(tags);
 }
 
 export function getRelatedPosts(currentSlug: string, tags: string[], limit = 2): Post[] {
-  const allPosts = getAllPosts().filter((post) => post.slug !== currentSlug);
-  
-  // Score posts by tag overlap
+  const allPosts = getListedPosts().filter((post) => post.slug !== currentSlug);
+
   const scoredPosts = allPosts.map((post) => {
     let score = 0;
     post.meta.tags?.forEach((tag) => {
@@ -87,10 +150,9 @@ export function getRelatedPosts(currentSlug: string, tags: string[], limit = 2):
     return { post, score };
   });
 
-  // Sort by score (descending), then by date (descending)
   scoredPosts.sort((a, b) => {
     if (a.score !== b.score) return b.score - a.score;
-    return a.post.meta.pubDate > b.post.meta.pubDate ? -1 : 1;
+    return publishedTime(b.post) - publishedTime(a.post);
   });
 
   return scoredPosts.slice(0, limit).map((sp) => sp.post);
