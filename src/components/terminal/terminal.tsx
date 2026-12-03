@@ -27,6 +27,8 @@ type HistoryItem = {
 };
 
 const BOOT_FLAG = "terminal-booted";
+// Every boot-animation delay is multiplied by this (1.3 = 30% slower, ~0.72 s -> ~0.94 s).
+const BOOT_SLOWDOWN = 1.3;
 const WELCOME_LINE = "Welcome.\n\nType `help` for commands, or `repo` for source code.";
 
 const finishedBoot: HistoryItem[] = [
@@ -104,7 +106,8 @@ export function Terminal() {
     if (reduceMotion || alreadyBooted) return;
 
     let cancelled = false;
-    const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const delay = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, ms * BOOT_SLOWDOWN));
 
     const bootSequence = async () => {
       setIsBooting(true);
