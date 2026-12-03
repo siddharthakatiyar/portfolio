@@ -1,3 +1,6 @@
+import type { Metadata } from "next";
+import { profile } from "@/content";
+
 /**
  * Canonical origin for every public URL.
  * Do not read NEXT_PUBLIC_APP_URL: production sets that variable to the apex
@@ -5,24 +8,18 @@
  */
 export const siteConfig = {
   url: "https://www.siddhartha.work",
-  name: "Siddhartha Katiyar",
-  title: "Siddhartha Katiyar | Developer Blog & Engineering Portfolio",
-  description:
-    "Technical deep-dives on backend infrastructure, database engineering, and security tooling. Sharing lessons from building high-performance systems at Jsmon.",
-  ogTitle: "Siddhartha Katiyar | Developer Blog",
-  ogDescription:
-    "Technical deep-dives on backend infrastructure, database engineering, and security tooling.",
-  twitterTitle: "Siddhartha Katiyar | Developer Blog & Portfolio",
+  name: profile.name,
+  title: `${profile.name} | Backend & Infrastructure Engineer`,
+  description: profile.description,
+  ogTitle: `${profile.name} | Backend & Infrastructure Engineer`,
+  ogDescription: profile.description,
+  twitterTitle: `${profile.name} | Backend & Infrastructure Engineer`,
   author: {
-    name: "Siddhartha Katiyar",
+    name: profile.name,
   },
-  twitter: "@siddharthakat25",
+  twitter: profile.twitterHandle,
   locale: "en_US",
-  social: {
-    github: "https://github.com/siddharthakatiyar",
-    x: "https://x.com/siddharthakat25",
-    linkedin: "https://www.linkedin.com/in/siddharthakatiyar/",
-  },
+  social: profile.social,
 } as const;
 
 const CANONICAL_HOSTS = new Set(["www.siddhartha.work", "siddhartha.work"]);
@@ -53,4 +50,34 @@ export function canonicalUrl(raw: string | undefined, fallback: string): string 
   const pathname = url.pathname.replace(/\/+$/, "") || "/";
   // Query strings and hashes are dropped: a canonical URL must be the clean page URL.
   return absoluteUrl(pathname);
+}
+
+/** Metadata for a standard page: one canonical, matching Open Graph and Twitter data. */
+export function pageMetadata(input: {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+}): Metadata {
+  const url = absoluteUrl(input.path);
+  return {
+    title: input.title,
+    description: input.description,
+    alternates: { canonical: url, types: { "application/rss+xml": "/rss.xml" } },
+    ...(input.noindex ? { robots: { index: false, follow: true } } : {}),
+    openGraph: {
+      title: `${input.title} | ${siteConfig.name}`,
+      description: input.description,
+      url,
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${input.title} | ${siteConfig.name}`,
+      description: input.description,
+      creator: siteConfig.twitter,
+    },
+  };
 }

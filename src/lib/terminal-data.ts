@@ -1,113 +1,75 @@
-// ─── Content Data ──────────────────────────────────────────────────
+import { experience, profile, projects as contentProjects } from "@/content";
+
+// Everything here is derived from src/content. Edit facts there, not here.
+
+const rule = "────────────────────────────────";
+
+function formatJob(job: (typeof experience)[number]): string {
+  return [
+    job.terminalPeriod,
+    "",
+    job.role,
+    job.company,
+    "",
+    ...job.terminalBullets.map((bullet) => `• ${bullet}`),
+  ].join("\n");
+}
+
+const current = experience[0];
+const featured = contentProjects.find((p) => p.featured) ?? contentProjects[0];
 
 export const terminalData = {
-  about: `Siddhartha Katiyar
+  about: `${profile.name}
 
 Backend & Infrastructure Engineer
-SDE @ Jsmon
+${profile.title} @ ${current.company}
 
-Currently building reliable systems for the AI era.
+${profile.heroSubheading}
 
 Interested in:
-• Distributed Systems
-• AI Infrastructure
-• Databases
-• Developer Tools`,
+${profile.interests.slice(0, 4).map((item) => `• ${item}`).join("\n")}`,
 
-  experience: `2025 — Present
+  experience: experience.map(formatJob).join(`\n\n${rule}\n\n`),
 
-Software Development Engineer
-Jsmon
-
-• Migrated MongoDB → PostgreSQL
-• Built distributed queue architecture
-• Backend infrastructure
-
-────────────────────────────────
-
-2025
-
-Technical Intern
-Cisco Systems
-
-• Wireless automation
-• IOS-XE programmability
-• TDL → YANG migration
-
-────────────────────────────────
-
-2024
-
-Technology Intern
-Fidelity International
-
-• Crypto Custodian Platform
-• AWS Infrastructure`,
-
-  skills: `Languages
-
-Go
-Java
-C++
-Python
-TypeScript
-
-────────────────────────────────
-
-Infrastructure
-
-PostgreSQL
-Redis
-ClickHouse
-RabbitMQ
-Docker
-
-────────────────────────────────
-
-Cloud
-
-AWS
-GCP`,
+  skills: [
+    ["Languages", profile.skills.languages],
+    ["Infrastructure", profile.skills.infrastructure],
+    ["Cloud", profile.skills.cloud],
+  ]
+    .map(([heading, items]) => `${heading as string}\n\n${(items as string[]).join("\n")}`)
+    .join(`\n\n${rule}\n\n`),
 
   stats: `Experience
 ──────────────────────────────
 
-SDE @ Jsmon              2025–Present
-Codeforces Expert        1600+ rating
-CodeChef                 ★★★★★
+${profile.title} @ ${current.company}   ${current.terminalPeriod.replace(" — ", "–")}
 
 Focus
 ──────────────────────────────
 
-Distributed Systems
-Backend Infrastructure
-AI Engineering
+Backend Engineering
+Infrastructure & Reliability
+Open-Source Software
+AI Agent Infrastructure
 
 Current
 ──────────────────────────────
 
-Building ContextOS
+Building ${featured.name}
 Writing technical blogs`,
 
   status: `Current Status
 ──────────────────────────────
 
 Building:
-  ✓ ContextOS — AI Context Engine
-
-Reading:
-  Designing Data-Intensive Applications
-
-Learning:
-  AI Agents
-  Distributed Systems
+  ✓ ${featured.name} — ${featured.tagline}
 
 Looking For:
   Interesting backend problems.`,
 
-  whoami: `Siddhartha Katiyar
+  whoami: `${profile.name}
 Backend & Infrastructure Engineer
-SDE @ Jsmon`,
+${profile.title} @ ${current.company}`,
 };
 
 // ─── Projects ──────────────────────────────────────────────────────
@@ -128,54 +90,18 @@ export interface Project {
   detail: string;
 }
 
-export const projects: Project[] = [
-  {
-    id: "contextos",
-    title: "ContextOS",
-    description: "AI Context Engine",
-    links: {
-      github: "https://github.com/siddharthakatiyar/contextos",
-      npm: "https://www.npmjs.com/package/@siddharthakatiyar/contextos",
-    },
-    tags: ["Go", "SQLite FTS5", "Semantic Retrieval", "Graph Expansion"],
-    detail: `ContextOS — AI Context Engine
-
-An intelligent context management layer for AI agents.
-Uses SQLite FTS5 for semantic retrieval and graph
-expansion to maintain long-term memory across sessions.
-
-Built in Go. Designed for reliability at scale.`,
+export const projects: Project[] = contentProjects.map((project) => ({
+  id: project.slug,
+  title: project.name,
+  description: project.tagline,
+  links: {
+    github: project.links.repo,
+    docs: project.links.docs,
+    npm: project.links.npm,
   },
-  {
-    id: "throttlex",
-    title: "ThrottleX",
-    description: "Distributed Rate Limiter",
-    links: {
-      github: "https://github.com/siddharthakatiyar/throttleX",
-      docs: "https://throttlex.siddhartha.work",
-    },
-    tags: ["Go", "Redis", "gRPC", "PostgreSQL"],
-    detail: `ThrottleX — Distributed Rate Limiter
-
-High-performance distributed rate limiting library.
-Token bucket and sliding window algorithms over Redis.
-gRPC-based for ultra-low latency in microservice environments.`,
-  },
-  {
-    id: "jsmon",
-    title: "Jsmon",
-    description: "Attack Surface Management",
-    links: {
-      site: "https://jsmon.sh",
-    },
-    tags: ["Go", "PostgreSQL", "Microservices", "Queue Architecture"],
-    detail: `Jsmon — Attack Surface Management
-
-Backend infrastructure for automated JavaScript
-file monitoring and security analysis at scale.
-Distributed microservices with robust queue architecture.`,
-  },
-];
+  tags: project.stack,
+  detail: project.terminalDetail,
+}));
 
 // ─── Virtual Filesystem ─────────────────────────────────────────────
 
@@ -190,11 +116,15 @@ export const filesystem: Record<string, FSNode> = {
   },
   "skills.json": {
     type: "file",
-    content: `{
-  "languages": ["Go", "Java", "C++", "Python", "TypeScript"],
-  "infrastructure": ["PostgreSQL", "Redis", "ClickHouse", "RabbitMQ", "Docker"],
-  "cloud": ["AWS", "GCP"]
-}`,
+    content: JSON.stringify(
+      {
+        languages: profile.skills.languages,
+        infrastructure: profile.skills.infrastructure,
+        cloud: profile.skills.cloud,
+      },
+      null,
+      2
+    ),
   },
   "resume.pdf": {
     type: "file",
@@ -206,57 +136,21 @@ export const filesystem: Record<string, FSNode> = {
   },
   experience: {
     type: "dir",
-    children: {
-      "jsmon.txt": {
-        type: "file",
-        content: `2025 — Present
-
-Software Development Engineer
-Jsmon
-
-• Migrated MongoDB → PostgreSQL
-• Built distributed queue architecture
-• Backend infrastructure`,
-      },
-      "cisco.txt": {
-        type: "file",
-        content: `2025
-
-Technical Intern
-Cisco Systems
-
-• Wireless automation
-• IOS-XE programmability
-• TDL → YANG migration`,
-      },
-      "fidelity.txt": {
-        type: "file",
-        content: `2024
-
-Technology Intern
-Fidelity International
-
-• Crypto Custodian Platform
-• AWS Infrastructure`,
-      },
-    },
+    children: Object.fromEntries(
+      experience.map((job) => [
+        `${job.company.split(" ")[0].toLowerCase()}.txt`,
+        { type: "file", content: formatJob(job) } satisfies FSNode,
+      ])
+    ),
   },
   projects: {
     type: "dir",
-    children: {
-      "contextos.md": {
-        type: "file",
-        content: projects.find(p => p.id === "contextos")!.detail,
-      },
-      "throttlex.md": {
-        type: "file",
-        content: projects.find(p => p.id === "throttlex")!.detail,
-      },
-      "jsmon.md": {
-        type: "file",
-        content: projects.find(p => p.id === "jsmon")!.detail,
-      },
-    },
+    children: Object.fromEntries(
+      projects.map((project) => [
+        `${project.id}.md`,
+        { type: "file", content: project.detail } satisfies FSNode,
+      ])
+    ),
   },
   blog: {
     type: "dir",
@@ -285,9 +179,7 @@ export const availableCommands = [
   "clear",
   "theme",
   "open-post",
-  "open contextos",
-  "open throttlex",
-  "open jsmon",
+  ...projects.map((project) => `open ${project.id}`),
   "cd",
   "cat",
   "repo",
