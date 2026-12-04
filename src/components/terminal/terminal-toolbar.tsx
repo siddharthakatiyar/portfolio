@@ -21,16 +21,18 @@ export function TerminalToolbar({ inputRef }: TerminalToolbarProps) {
   };
 
   return (
-    <div className="md:hidden flex items-center gap-2 overflow-x-auto py-2 px-4 border-t border-border/20 bg-[#111113]/95 backdrop-blur-sm sticky bottom-0 z-20 scrollbar-none">
+    <div className="md:hidden flex items-center gap-2 overflow-x-auto py-2 px-4 border-t border-border/20 bg-card/95 sticky bottom-0 z-20 scrollbar-none">
       <button
+        type="button"
         onClick={() => handleKey("Tab")}
         className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary/30 hover:bg-secondary/60 text-xs font-mono text-muted-foreground transition-colors border border-border/10"
       >
-        <Keyboard className="w-3.5 h-3.5" />
+        <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
         Tab
       </button>
       
       <button
+        type="button"
         onClick={() => handleKey("ArrowUp")}
         className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-md bg-secondary/30 hover:bg-secondary/60 text-xs font-mono text-muted-foreground transition-colors border border-border/10"
         aria-label="History Up"
@@ -39,6 +41,7 @@ export function TerminalToolbar({ inputRef }: TerminalToolbarProps) {
       </button>
 
       <button
+        type="button"
         onClick={() => handleKey("ArrowDown")}
         className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-md bg-secondary/30 hover:bg-secondary/60 text-xs font-mono text-muted-foreground transition-colors border border-border/10"
         aria-label="History Down"
@@ -47,16 +50,18 @@ export function TerminalToolbar({ inputRef }: TerminalToolbarProps) {
       </button>
 
       <button
+        type="button"
         onClick={() => handleKey("Enter")}
         className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/20 hover:bg-primary/30 text-primary text-xs font-mono transition-colors border border-primary/20"
       >
-        <CornerDownLeft className="w-3.5 h-3.5" />
+        <CornerDownLeft className="w-3.5 h-3.5" aria-hidden="true" />
         Enter
       </button>
 
       <div className="w-px h-4 bg-border/40 mx-1 flex-shrink-0" />
 
       <button
+        type="button"
         onClick={() => {
           if (!inputRef.current) return;
           const ctrlCEvent = new KeyboardEvent("keydown", {
@@ -70,7 +75,8 @@ export function TerminalToolbar({ inputRef }: TerminalToolbarProps) {
         }}
         className="flex-shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-md bg-secondary/30 hover:bg-secondary/60 text-xs font-mono text-muted-foreground transition-colors border border-border/10"
       >
-        ^C
+        <span aria-hidden="true">^C</span>
+        <span className="sr-only">Cancel (Ctrl+C)</span>
       </button>
     </div>
   );

@@ -179,7 +179,7 @@ export default function AboutPage() {
               <ul className="space-y-2 mb-4">
                 {job.highlights.map((point, i) => (
                   <li key={i} className="text-sm text-muted-foreground flex gap-3 items-start">
-                    <span className="text-muted-foreground/50 mt-0.5">▹</span>
+                    <span className="text-muted-foreground mt-0.5">▹</span>
                     <span className="leading-relaxed">{point}</span>
                   </li>
                 ))}
@@ -235,7 +235,7 @@ export default function AboutPage() {
               <ul className="space-y-2 mb-4">
                 {project.highlights.map((point, i) => (
                   <li key={i} className="text-sm text-muted-foreground flex gap-3 items-start">
-                    <span className="text-muted-foreground/50 mt-0.5" aria-hidden="true">▹</span>
+                    <span className="text-muted-foreground mt-0.5" aria-hidden="true">▹</span>
                     <span className="leading-relaxed">{point}</span>
                   </li>
                 ))}
@@ -287,9 +287,10 @@ export default function AboutPage() {
                       href={award.link}
                       target="_blank"
                       rel="noopener noreferrer"
+                      aria-label={`${award.title} profile (opens in a new tab)`}
                       className="text-muted-foreground hover:text-primary transition-colors"
                     >
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </Link>
                   )}
                 </div>

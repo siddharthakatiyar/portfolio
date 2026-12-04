@@ -134,9 +134,18 @@
     @apply scroll-smooth;
   }
 
-  @media (min-width: 768px) {
+  /* Mandatory snapping only where sections fit the viewport; zoomed-in, short or reduced-motion setups keep free scrolling. */
+  @media (min-width: 768px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
     html:has([data-scroll-snap]) {
       scroll-snap-type: y mandatory;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html,
+    html:has([data-scroll-snap]),
+    html:not(:has([data-scroll-snap])) {
+      scroll-behavior: auto;
     }
   }
 }
@@ -162,6 +171,18 @@
 .fade-in-section.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-bounce,
+  .animate-pulse {
+    animation: none;
+  }
 }
 
 /* Typography & MDX Customizations.
@@ -234,7 +255,7 @@
 }
 
 [data-rehype-pretty-code-title] {
-  @apply px-3 py-1.5 text-[10px] font-semibold border-b border-border/50 bg-muted/30 text-muted-foreground/70 flex items-center gap-2;
+  @apply px-3 py-1.5 text-[11px] font-semibold border-b border-border/50 bg-muted/30 text-muted-foreground flex items-center gap-2;
 }
 
 [data-rehype-pretty-code-title]::before {
@@ -260,7 +281,7 @@
 }
 
 .prose :where(blockquote):not(:where(.not-prose, .not-prose *)) {
-  @apply border-l-2 border-primary/30 py-1 px-4 rounded-none bg-transparent not-italic text-muted-foreground/80;
+  @apply border-l-2 border-primary/30 py-1 px-4 rounded-none bg-transparent not-italic text-muted-foreground;
 }
 
 .prose :where(blockquote p:first-of-type):not(:where(.not-prose, .not-prose *))::before,

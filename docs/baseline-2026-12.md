@@ -127,3 +127,45 @@ Homepage JS dropped because the hero no longer loads `framer-motion`. The hero m
 - Pass: compiled CSS includes `prose-lg` (110 hits) and `prose-invert` (98 hits), with `prose-lg` h2 at `font-size:1.66667em` and list markers `list-style-type:disc`
 
 Curl against `next start -p 8080` for that build: `/`, `/about`, `/blog`, all three posts, each page's `og:image`, `/rss.xml`, `/sitemap.xml`, `/robots.txt`, and `/api/terminal-blog` returned 200. Image responses were `image/png`. The feed was `application/rss+xml` with 3 items.
+
+## Phase 4
+
+Recorded on `phase-4/quality` after a clean production build (Next.js 16.5.0). Same JS method as above.
+
+### Production JS (gzip, sum of every script a page references)
+
+| Page | Original audit (3 Dec) | Phase 1 | Phase 4 |
+|---|---|---|---|
+| `/` | 284 KB | 233 KB | 238 KB |
+| `/blog` | 235 KB | 225 KB | 227 KB |
+| `/about` | 235 KB | 220 KB | 223 KB |
+| `/blog/<post>` | 281 KB | 266 KB | **246 KB** |
+
+Post pages dropped ~20 KB because framer-motion now loads through `LazyMotion` with its animation features fetched on demand. Home, `/blog` and `/about` grew 2–5 KB from the new search link and the lazy-loading and reduced-motion logic. `npm run check:budgets` fails CI if a page goes over its budget (home 255, blog 245, about 245, projects 235, posts 265).
+
+### Images and media
+
+| Asset | Before | After |
+|---|---|---|
+| `query-where.gif` (post animation) | 2,047 KB | 80 KB mp4 + 20 KB poster |
+| `contextos-cover.jpg` as served to a 1080 px viewport | 255 KB | 48 KB AVIF (Next image optimization on) |
+
+### Lighthouse (local production build, `@lhci/cli` 0.15, headless Chrome)
+
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| `/blog` | 100 | 100 | 96 | 100 |
+| `/blog/lost-in-codebases` | 100 | 100 | 96 | 100 |
+| `/about` | 100 | 100 | 96 | 100 |
+| `/projects`, `/projects/contextos` | 100 | 100 | 96 | 100 |
+| `/topics`, `/topics/backend` | 100 | 100 | 96 | 100 |
+| `/search` | 100 | 100 | 96 | 66 (intentionally `noindex`) |
+| `/` | n/a | 100 | 96 | 100 |
+
+Best practices 96: the only finding is console errors from `/_vercel/insights/*`, which exist only on Vercel. `/` has no performance score because headless Chrome reports `NO_LCP` for it. That also happens on `main` before this phase, so it is not a regression; use Speed Insights for the real LCP of `/`.
+
+Before this phase the accessibility scores were 88–93 on the homepage and posts (contrast, unlabeled terminal input, `aria-label` on a div, heading order, link names).
+
+### Checks added
+
+`check:links` (every internal link resolves to a built page, route handler or public file) and `check:budgets` run in CI after `check:seo`. A separate `lighthouse` job runs `lhci` against `/`, `/blog` and a post with accessibility and SEO ≥ 0.9 as errors and performance and best practices as warnings.

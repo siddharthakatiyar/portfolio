@@ -1,7 +1,10 @@
 "use client";
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { LazyMotion, m as motion } from 'framer-motion';
+
+// Animation features load on demand, so framer's full runtime isn't part of the post bundle.
+const loadFeatures = () => import('./motion-features').then((mod) => mod.default);
 
 export function Tradeoff({ title, children }: { title: string, children: React.ReactNode }) {
   return (
@@ -64,6 +67,7 @@ export function SystemDiagram() {
 
 export function GraphDiagram() {
   return (
+    <LazyMotion features={loadFeatures} strict>
     <div className="my-12 p-8 border border-border rounded-xl bg-card/30 font-mono text-xs overflow-hidden shadow-sm relative">
       <div className="flex flex-col items-center space-y-4">
         <div className="flex space-x-12">
@@ -132,11 +136,13 @@ export function GraphDiagram() {
         Retrieval as a graph traversal problem.
       </div>
     </div>
+    </LazyMotion>
   );
 }
 
 export function TokenEfficiencyChart() {
   return (
+    <LazyMotion features={loadFeatures} strict>
     <div className="my-12 p-8 border border-border rounded-xl bg-card/30">
       <div className="space-y-8">
         <div>
@@ -172,6 +178,7 @@ export function TokenEfficiencyChart() {
         </div>
       </div>
     </div>
+    </LazyMotion>
   );
 }
 

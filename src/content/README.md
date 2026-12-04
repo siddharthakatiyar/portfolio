@@ -24,8 +24,3 @@ the sitemap, and shows up in the terminal (`projects`, `open <slug>`, `ls projec
 Add an object to `topics.ts` and its slug to `topicSlugSchema` in `schema.ts`. A post belongs to a
 topic when it shares one of the topic's `tags`. A topic with no post and no project is `noindex` and
 left out of the sitemap.
-
-## Still to confirm
-- Exact Jsmon start month in 2025 (currently shown as "2025 – Present").
-- Current MongoDB → PostgreSQL migration figures. The old 500M+ record and 10 min → 25 s numbers
-  were removed; add the confirmed figures back to the Jsmon highlights in `experience.ts`.

@@ -638,12 +638,14 @@ Focus:    Distributed Systems`;
 
   return (
     <div
-      className="w-full h-[500px] bg-card/80 backdrop-blur-xl border border-border/50 rounded-xl overflow-hidden flex flex-col shadow-2xl font-mono text-sm group transition-all"
+      role="region"
+      aria-label="Interactive terminal"
+      className="w-full h-[min(500px,70svh)] bg-card/80 backdrop-blur-xl border border-border/50 rounded-xl overflow-hidden flex flex-col shadow-2xl font-mono text-sm group transition-all"
       onClick={focusInput}
     >
       {/* macOS window controls */}
       <div className="h-10 bg-muted/50 border-b border-border/50 flex items-center px-4 shrink-0 relative">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2" aria-hidden="true">
           <div className="w-3 h-3 rounded-full bg-[#ff5f56]" />
           <div className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
           <div className="w-3 h-3 rounded-full bg-[#27c93f]" />
@@ -652,7 +654,7 @@ Focus:    Distributed Systems`;
           siddhartha — bash — 80x24
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <Link href={profile.siteRepo} target="_blank" className="text-muted-foreground hover:text-foreground transition-colors" title="View Source on GitHub">
+          <Link href={profile.siteRepo} target="_blank" className="text-muted-foreground hover:text-foreground transition-colors" aria-label="View source on GitHub" rel="noreferrer">
             <Icons.gitHub className="h-[1.1rem] w-[1.1rem]" />
           </Link>
           <SoundToggle />
@@ -662,6 +664,10 @@ Focus:    Distributed Systems`;
       {/* Terminal scrollback */}
       <div
         ref={containerRef}
+        role="log"
+        aria-live={isBooting ? "off" : "polite"}
+        aria-label="Terminal output"
+        tabIndex={0}
         className="flex-1 overflow-y-auto p-4 md:p-6 space-y-3 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent"
       >
         {history.map((item, i) => (
@@ -695,8 +701,8 @@ Focus:    Distributed Systems`;
               value={input}
               onChange={handleChange}
               onKeyDown={handleKeyDown}
+              aria-label="Terminal command. Type help and press Enter."
               className="absolute inset-0 opacity-0 cursor-text"
-              autoFocus
               spellCheck={false}
               autoComplete="off"
               autoCorrect="off"

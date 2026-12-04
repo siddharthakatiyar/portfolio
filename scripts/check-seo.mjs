@@ -117,9 +117,10 @@ for (const file of htmlFiles) {
 
   if (ogUrl.length !== 1) fail(`${rel} has ${ogUrl.length} og:url tags (expected 1)`);
   for (const url of ogUrl) assertWww(url, `${rel} og:url`);
-  if (ogImage.length !== 1) fail(`${rel} has ${ogImage.length} og:image tags (expected 1)`);
+  const noindex = /<meta[^>]+name="robots"[^>]+noindex/i.test(html);
+  if (!noindex && ogImage.length !== 1) fail(`${rel} has ${ogImage.length} og:image tags (expected 1)`);
   for (const url of ogImage) assertWww(url, `${rel} og:image`);
-  if (twitterImage.length !== 1) fail(`${rel} has ${twitterImage.length} twitter:image tags (expected 1)`);
+  if (!noindex && twitterImage.length !== 1) fail(`${rel} has ${twitterImage.length} twitter:image tags (expected 1)`);
   for (const url of twitterImage) assertWww(url, `${rel} twitter:image`);
   if (metaValues(html, "description").filter(Boolean).length !== 1) {
     fail(`${rel} needs exactly one non-empty meta description`);

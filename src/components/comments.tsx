@@ -1,15 +1,33 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 
 export function Comments() {
   const { resolvedTheme } = useTheme();
   const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+
+  // Giscus is heavy (iframe + third-party script): load it only when the reader scrolls close.
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || near) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [near]);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node || !near) return;
 
     // Clear existing comments if theme changes
     node.innerHTML = "";
@@ -35,7 +53,7 @@ export function Comments() {
     return () => {
       node.innerHTML = "";
     };
-  }, [resolvedTheme]);
+  }, [resolvedTheme, near]);
 
-  return <div ref={ref} className="mt-16" />;
+  return <section ref={ref} className="mt-16 min-h-24" aria-label="Comments" />;
 }

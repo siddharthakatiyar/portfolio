@@ -94,7 +94,7 @@ export default async function ProjectPage({ params }: Props) {
         <ul className="space-y-2">
           {project.highlights.map((point) => (
             <li key={point} className="flex gap-3 text-muted-foreground leading-relaxed">
-              <span className="text-muted-foreground/50 mt-0.5" aria-hidden="true">▹</span>
+              <span className="text-muted-foreground mt-0.5" aria-hidden="true">▹</span>
               <span>{point}</span>
             </li>
           ))}

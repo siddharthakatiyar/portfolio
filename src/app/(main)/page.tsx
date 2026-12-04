@@ -29,7 +29,7 @@ export default async function Home() {
       <CinematicHero />
 
       {/* Focus areas + open source */}
-      <ScrollFade className="min-h-[calc(100vh-3.5rem)] snap-start snap-always relative flex flex-col">
+      <ScrollFade className="min-h-[calc(100svh-3.5rem)] snap-start snap-always relative flex flex-col">
         <div className="container mx-auto max-w-screen-2xl px-4 md:px-8 pt-16 pb-28 flex-grow flex flex-col gap-16">
           <section aria-labelledby="focus-heading">
             <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
@@ -64,7 +64,7 @@ export default async function Home() {
       </ScrollFade>
 
       {/* Latest writing (+ now, when there is something current) */}
-      <ScrollFade className="min-h-[calc(100vh-3.5rem)] snap-start snap-always relative">
+      <ScrollFade className="min-h-[calc(100svh-3.5rem)] snap-start snap-always relative">
         <section
           aria-labelledby="writing-heading"
           className="container mx-auto max-w-screen-2xl px-4 md:px-8 pt-16 pb-24 h-full flex flex-col justify-center"
@@ -112,7 +112,7 @@ export default async function Home() {
       </ScrollFade>
 
       {/* Newsletter first, contact second */}
-      <ScrollFade className="min-h-[calc(100vh-3.5rem)] snap-start snap-always flex flex-col items-center justify-center text-center px-4 relative">
+      <ScrollFade className="min-h-[calc(100svh-3.5rem)] snap-start snap-always flex flex-col items-center justify-center text-center px-4 relative">
         <section id="newsletter" aria-labelledby="newsletter-heading" className="container mx-auto max-w-4xl py-24 scroll-mt-24">
           <div className="relative group">
             <div className="absolute -inset-1 bg-linear-to-r from-primary to-primary-foreground opacity-25 blur-3xl group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />

@@ -1,28 +1,29 @@
 import type { Experience } from "./schema";
 
 /**
- * Jsmon dates are shown as the year only until the exact start month is confirmed.
- * Migration scale and latency numbers are intentionally left out until the current figures are confirmed.
+ * Jsmon and Cisco bullets are taken verbatim from the current résumé (docs/PUBLISHING.md says to keep them in sync).
+ * The job title stays "Software Development Engineer" by decision, even though the résumé says "Software Engineer".
  */
 export const experience: Experience[] = [
   {
     company: "Jsmon",
     role: "Software Development Engineer",
-    period: "2025 – Present",
+    period: "Nov 2025 – Present",
     url: "https://jsmon.sh",
     highlights: [
-      "Designed a distributed event-driven microservices platform using Redis queues, enabling independently scalable asynchronous backend workflows.",
-      "Developed an Aggregator service for distributed workflow orchestration, retries, and failure recovery across asynchronous backend services.",
-      "Led the design and implementation of a centralized PostgreSQL Writer for asynchronous persistence, batched SQL execution, and Redis cache invalidation, sustaining production workloads exceeding 2,000 queued jobs/sec.",
-      "Architected a normalized PostgreSQL schema and led the migration from MongoDB to PostgreSQL through schema redesign and SQL optimization.",
-      "Built a distributed ingestion pipeline using AWS EC2 workers to collect Common Crawl and Wayback Machine data, storing append-heavy datasets in ClickHouse for analytics.",
+      "Led the MongoDB-to-PostgreSQL migration of the scan pipeline, from design through execution, across 20+ services (largest table: 1B+ rows).",
+      "Designed the central PostgreSQL writer using Redis-backed queues, batched SQL execution and controlled concurrency, decoupling persistence from distributed workers.",
+      "Load-tested the backend against a restored 969 GB production database with up to 5,000 simulated users. PostgreSQL tuning cut database CPU from 95% to 44% and fixed an out-of-memory crash. An index audit (60 dropped, 13 added) freed 98 GB and reduced workspace paging latency from 55 s to 0.6 ms. Shipped to production and built a DAU-to-database sizing model.",
+      "Diagnosed a production queue stall involving 5.5M queued messages and BLPOP starvation. Built a reliable queue with dead-letter handling.",
+      "Shipped Code Security, a hosted multi-user MCP server (OAuth), the admin portal and free scans to production. Built a shared configuration and secrets registry, and a Slack error logger rolled out to approximately 15 services.",
+      "Built a distributed ingestion pipeline on AWS EC2 workers, collecting Common Crawl and Wayback Machine data into ClickHouse for security analytics.",
     ],
     skills: ["Go", "PostgreSQL", "Redis", "ClickHouse", "AWS", "Microservices"],
-    terminalPeriod: "2025 — Present",
+    terminalPeriod: "Nov 2025 — Present",
     terminalBullets: [
-      "Migrated MongoDB → PostgreSQL",
-      "Built distributed queue architecture",
-      "Backend infrastructure",
+      "Led MongoDB → PostgreSQL migration across 20+ services",
+      "Central PostgreSQL writer on Redis-backed queues",
+      "Shipped Code Security, a hosted multi-user MCP server",
     ],
   },
   {

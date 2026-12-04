@@ -39,11 +39,15 @@ export function ProjectCard({
   project,
   stats,
   highlight = false,
+  headingLevel = 3,
 }: {
   project: Project;
   stats: ProjectStats;
   highlight?: boolean;
+  /** 2 under a page <h1> (/projects), 3 under a section <h2> (homepage). */
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = `h${headingLevel}` as const;
   return (
     <div className="relative group">
       {highlight && (
@@ -57,7 +61,7 @@ export function ProjectCard({
         }`}
       >
         <div className="flex items-start justify-between gap-4 mb-3">
-          <h3 className="text-2xl font-bold flex flex-wrap items-center gap-3">
+          <Heading className="text-2xl font-bold flex flex-wrap items-center gap-3">
             <Link
               href={`/projects/${project.slug}`}
               className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:underline"
@@ -67,7 +71,7 @@ export function ProjectCard({
             <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary border border-primary/20">
               {statusLabel[project.status]}
             </span>
-          </h3>
+          </Heading>
           <ArrowUpRight
             className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0 mt-1"
             aria-hidden="true"

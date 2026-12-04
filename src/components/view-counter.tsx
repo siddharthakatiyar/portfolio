@@ -4,11 +4,32 @@ import { useEffect } from "react";
 import useSWR from "swr";
 import { Eye } from "lucide-react";
 
-const fetcher = (url: string) =>
-  fetch(url).then((res) => {
-    if (!res.ok) throw new Error("views unavailable");
-    return res.json();
+// All counters that mount in the same tick share one request.
+let pending: Map<string, ((views: number) => void)[]> | null = null;
+
+function fetchViews(slug: string): Promise<{ views: number }> {
+  return new Promise((resolve, reject) => {
+    if (!pending) {
+      const batch = new Map<string, ((views: number) => void)[]>();
+      pending = batch;
+      setTimeout(async () => {
+        pending = null;
+        try {
+          const res = await fetch(`/api/views?slugs=${[...batch.keys()].map(encodeURIComponent).join(",")}`);
+          if (!res.ok) throw new Error("views unavailable");
+          const { views } = (await res.json()) as { views: Record<string, number> };
+          for (const [key, waiters] of batch) waiters.forEach((done) => done(views[key] ?? 0));
+        } catch (error) {
+          for (const waiters of batch.values()) waiters.forEach((done) => done(NaN));
+          console.error(error);
+        }
+      }, 20);
+    }
+    const waiters = pending.get(slug) ?? [];
+    waiters.push((views) => (Number.isNaN(views) ? reject(new Error("views unavailable")) : resolve({ views })));
+    pending.set(slug, waiters);
   });
+}
 
 interface ViewCounterProps {
   slug: string;
@@ -16,7 +37,7 @@ interface ViewCounterProps {
 }
 
 export function ViewCounter({ slug, trackView = false }: ViewCounterProps) {
-  const { data, mutate } = useSWR(`/api/views/${slug}`, fetcher, {
+  const { data, mutate } = useSWR(`views:${slug}`, () => fetchViews(slug), {
     revalidateOnFocus: false,
   });
 
@@ -42,7 +63,7 @@ export function ViewCounter({ slug, trackView = false }: ViewCounterProps) {
 
   if (views === undefined) {
     return (
-      <div className="flex items-center gap-1.5 text-muted-foreground/50">
+      <div className="flex items-center gap-1.5 text-muted-foreground">
         <Eye className="w-3.5 h-3.5" />
         <span>---</span>
       </div>
@@ -50,7 +71,7 @@ export function ViewCounter({ slug, trackView = false }: ViewCounterProps) {
   }
 
   return (
-    <div className="flex items-center gap-1.5 text-muted-foreground/70">
+    <div className="flex items-center gap-1.5 text-muted-foreground">
       <Eye className="w-3.5 h-3.5" />
       <span>
         {views.toLocaleString()} {views === 1 ? "view" : "views"}
