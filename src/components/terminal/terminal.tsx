@@ -329,7 +329,7 @@ export function Terminal() {
             output = "Opening resume.pdf...\n\n✓ Success";
             setTimeout(() => {
               window.open(
-                profile.resumeUrl,
+                profile.resumePath,
                 "_blank"
               );
             }, 500);
@@ -487,7 +487,7 @@ e.g.  open ${projects[0].id}`;
         output = "Opening resume.pdf...\n\n✓ Success";
         setTimeout(() => {
           window.open(
-            profile.resumeUrl,
+            profile.resumePath,
             "_blank"
           );
         }, 500);

@@ -1,53 +1,47 @@
-import { NextResponse } from 'next/server';
-import { Redis } from '@upstash/redis';
+import { NextResponse } from "next/server";
+import { getRenderablePosts } from "@/lib/blog";
+import { countsTraffic, getRedis, isBot, rateLimit } from "@/lib/redis";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-const redis = Redis.fromEnv();
+/** Only slugs that exist can have a counter, so the key space cannot be inflated. */
+function isKnownSlug(slug: string): boolean {
+  return getRenderablePosts().some((post) => post.slug === slug);
+}
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ slug: string }> }
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!isKnownSlug(slug)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  const redis = getRedis();
+  if (!redis) return NextResponse.json({ views: 0, counted: false });
+
   try {
-    const { slug } = await params;
-    
-    if (!slug) {
-      return NextResponse.json({ error: 'Slug is required' }, { status: 400 });
-    }
-
-    // Since the user requested no IP deduplication, we just directly increment the views key
-    const viewCount = await redis.incr(`views:${slug}`);
-    
-    return NextResponse.json({ views: viewCount });
+    // Previews, dev, bots and bursts are read-only: they get the number without changing it.
+    const allowed = countsTraffic() && !isBot(request) && (await rateLimit(request, `view:${slug}`, 5, 600));
+    const views = allowed ? await redis.incr(`views:${slug}`) : ((await redis.get<number>(`views:${slug}`)) ?? 0);
+    return NextResponse.json({ views, counted: allowed }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error('Error tracking view:', error);
-    return NextResponse.json(
-      { error: 'Failed to track view' },
-      { status: 500 }
-    );
+    console.error("views: POST failed", error);
+    return NextResponse.json({ error: "Failed to track view" }, { status: 500 });
   }
 }
 
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ slug: string }> }
-) {
-  try {
-    const { slug } = await params;
-    
-    if (!slug) {
-      return NextResponse.json({ error: 'Slug is required' }, { status: 400 });
-    }
+export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!isKnownSlug(slug)) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    const views = await redis.get<number>(`views:${slug}`);
-    
-    return NextResponse.json({ views: views || 0 });
-  } catch (error) {
-    console.error('Error fetching views:', error);
+  const redis = getRedis();
+  if (!redis) return NextResponse.json({ views: 0 });
+
+  try {
+    const views = (await redis.get<number>(`views:${slug}`)) ?? 0;
     return NextResponse.json(
-      { error: 'Failed to fetch views' },
-      { status: 500 }
+      { views },
+      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
     );
+  } catch (error) {
+    console.error("views: GET failed", error);
+    return NextResponse.json({ error: "Failed to fetch views" }, { status: 500 });
   }
 }

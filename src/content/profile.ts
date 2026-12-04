@@ -72,4 +72,5 @@ export const profile: Profile = {
   siteRepo: "https://github.com/siddharthakatiyar/portfolio",
   resumeUrl:
     "https://drive.google.com/uc?export=download&id=1329MhUVB6r8BQlW9ZNsfXzXcp71cB9Pl",
+  resumePath: "/resume.pdf",
 };

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Newsletter } from "@/components/newsletter";
 import { Icons } from "@/components/icons";
-import { profile } from "@/content";
+import { getNotes } from "@/lib/notes";
+import { now, profile, uses } from "@/content";
 
 export function Footer() {
+  const hasNotes = getNotes().length > 0;
   return (
     <footer className="border-t py-12 bg-background relative z-10 md:snap-end">
       <div className="container px-4 md:px-8 mx-auto max-w-screen-2xl">
@@ -50,6 +52,9 @@ export function Footer() {
               <li><Link href="/blog" className="hover:text-foreground">Writing</Link></li>
               <li><Link href="/projects" className="hover:text-foreground">Projects</Link></li>
               <li><Link href="/topics" className="hover:text-foreground">Topics</Link></li>
+              {now.items.length > 0 && <li><Link href="/now" className="hover:text-foreground">Now</Link></li>}
+              {hasNotes && <li><Link href="/notes" className="hover:text-foreground">Notes</Link></li>}
+              {uses.groups.length > 0 && <li><Link href="/uses" className="hover:text-foreground">Uses</Link></li>}
               <li><Link href="/about" className="hover:text-foreground">About</Link></li>
               <li><a href="/rss.xml" className="hover:text-foreground">RSS</a></li>
             </ul>
@@ -59,7 +64,7 @@ export function Footer() {
             <p className="text-muted-foreground text-sm mb-4 max-w-xs">
               Get an email whenever I write a new post. No spam, ever.
             </p>
-            <Newsletter />
+            <Newsletter source="footer" />
           </div>
         </div>
         <div className="mt-12 text-center text-sm text-muted-foreground">

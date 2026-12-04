@@ -9,8 +9,10 @@ import {
   profileSchema,
   projectSchema,
   topicSchema,
+  usesSchema,
 } from "./schema";
 import { topics } from "./topics";
+import { uses } from "./uses";
 
 /**
  * Validates every content file against its schema.
@@ -20,6 +22,7 @@ import { topics } from "./topics";
 profileSchema.parse(profile);
 experienceSchema.parse(experience);
 nowSchema.parse(now);
+usesSchema.parse(uses);
 z.array(projectSchema).parse(projects);
 z.array(topicSchema).parse(topics);
 
