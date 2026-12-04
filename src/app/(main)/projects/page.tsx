@@ -38,7 +38,7 @@ export default async function ProjectsPage() {
       </div>
       <div className="grid grid-cols-1 gap-6 max-w-5xl">
         {withStats.map(({ project, stats }) => (
-          <ProjectCard key={project.slug} project={project} stats={stats} highlight={project.featured} />
+          <ProjectCard key={project.slug} project={project} stats={stats} highlight={project.featured} headingLevel={2} />
         ))}
       </div>
 

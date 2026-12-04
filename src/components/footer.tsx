@@ -11,7 +11,7 @@ export function Footer() {
       <div className="container px-4 md:px-8 mx-auto max-w-screen-2xl">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <h3 className="font-bold mb-4 text-lg">siddhartha.<span className="italic font-medium">work</span></h3>
+            <h2 className="font-bold mb-4 text-lg">siddhartha.<span className="italic font-medium">work</span></h2>
             <p className="text-muted-foreground text-sm mb-6 leading-relaxed max-w-sm">
               {profile.tagline}
             </p>
@@ -30,7 +30,7 @@ export function Footer() {
                 target="_blank" 
                 rel="noreferrer" 
                 className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Twitter"
+                aria-label="X (Twitter)"
               >
                 <Icons.twitter className="h-[18px] w-[18px]" />
               </a>
@@ -46,7 +46,7 @@ export function Footer() {
             </div>
           </div>
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <h3 className="font-bold mb-4">Quick Links</h3>
+            <h2 className="font-bold mb-4">Quick Links</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link href="/" className="hover:text-foreground">Home</Link></li>
               <li><Link href="/blog" className="hover:text-foreground">Writing</Link></li>
@@ -56,11 +56,12 @@ export function Footer() {
               {hasNotes && <li><Link href="/notes" className="hover:text-foreground">Notes</Link></li>}
               {uses.groups.length > 0 && <li><Link href="/uses" className="hover:text-foreground">Uses</Link></li>}
               <li><Link href="/about" className="hover:text-foreground">About</Link></li>
+              <li><Link href="/search" className="hover:text-foreground">Search</Link></li>
               <li><a href="/rss.xml" className="hover:text-foreground">RSS</a></li>
             </ul>
           </div>
           <div id="subscribe" className="flex flex-col items-center md:items-start text-center md:text-left scroll-mt-24">
-            <h3 className="font-bold mb-4">Subscribe to my newsletter</h3>
+            <h2 className="font-bold mb-4">Subscribe to my newsletter</h2>
             <p className="text-muted-foreground text-sm mb-4 max-w-xs">
               Get an email whenever I write a new post. No spam, ever.
             </p>

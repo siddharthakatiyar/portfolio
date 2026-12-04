@@ -52,7 +52,7 @@ export default function BlogPage() {
             aria-label="Browse by topic"
             className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-4 border-b border-border/50"
           >
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70 shrink-0 mr-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground shrink-0 mr-1">
               Topics:
             </span>
             {topics.map((topic) => (
@@ -67,7 +67,7 @@ export default function BlogPage() {
           </nav>
         )}
 
-        <main>
+        <section aria-label="All posts">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
             {posts.map((post) => (
               <BlogCard
@@ -79,10 +79,11 @@ export default function BlogPage() {
                 tags={post.meta.tags}
                 readingTime={post.meta.readingTime}
                 coverImage={post.meta.coverImage}
+                headingLevel={2}
               />
             ))}
           </div>
-        </main>
+        </section>
       </div>
     </div>
   );

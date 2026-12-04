@@ -52,7 +52,13 @@ While embeddings are great at finding conceptual similarities, they struggle wit
 ### 3. Context Compression
 Retrieving the right context is only half the problem. If you send 50 relevant chunks to an LLM, you dilute its attention. ContextOS implements a query-aware compiler that compresses context: the most important nodes are sent in full, while lower-scoring nodes are compressed into single-line stubs (e.g., `interface User — path/types.ts:12-40`). 
 
-![ContextOS Query Expansion](/images/query-where.gif)
+<LoopVideo
+  src="/images/query-where.mp4"
+  poster="/images/query-where-poster.jpg"
+  alt="ContextOS expanding a query for where a symbol is defined"
+  width={800}
+  height={458}
+/>
 
 ## The Results
 

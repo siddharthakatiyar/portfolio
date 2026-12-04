@@ -1,199 +1,154 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 
+/** Long-form pages stay calm: no particles on posts, notes or project case studies. */
+const QUIET = /^\/(blog|notes|projects)\/[^/]+/;
+
+const MAX_PARTICLES = 60;
+const LINK_DISTANCE = 140;
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+}
+
 export function BackgroundParticles() {
+  const pathname = usePathname();
+  const { resolvedTheme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { theme, systemTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const quiet = QUIET.test(pathname);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
+    if (quiet) return;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return;
 
-    let particlesArray: Particle[] = [];
-    // Adjust particle count based on window size. ~70 particles for a standard 1080p screen.
-    const numberOfParticles = Math.floor((window.innerWidth * window.innerHeight) / 25000); 
+    const rgb = resolvedTheme === "dark" ? "255, 255, 255" : "0, 0, 0";
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    let width = 0;
+    let height = 0;
+    let particles: Particle[] = [];
+    let raf = 0;
+    let running = false;
+    const mouse = { x: -1e4, y: -1e4 };
 
-    let particleColor = "rgba(100, 100, 100, 0.5)";
-    let lineColorRGB = "100, 100, 100";
-
-    const updateColors = () => {
-      const currentTheme = theme === "system" ? systemTheme : theme;
-      if (currentTheme === "dark") {
-        particleColor = "rgba(255, 255, 255, 0.4)";
-        lineColorRGB = "255, 255, 255";
-      } else {
-        particleColor = "rgba(0, 0, 0, 0.4)";
-        lineColorRGB = "0, 0, 0";
-      }
+    const seed = () => {
+      // Fewer particles on small screens; capped so the O(n^2) link pass stays cheap.
+      const count = Math.min(MAX_PARTICLES, Math.floor((width * height) / 25000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: Math.random() * 0.5 - 0.25,
+        vy: Math.random() * 0.5 - 0.25,
+        r: Math.random() * 2 + 0.5,
+      }));
     };
 
-    let animationFrameId: number;
-
-    const mouse = {
-      x: null as number | null,
-      y: null as number | null,
-      radius: 120, // Mouse interaction radius
+    const resize = () => {
+      // Mobile URL-bar show/hide fires resize with only the height changing. Ignore it.
+      if (canvas.width && window.innerWidth === width) return;
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      seed();
     };
 
-    const handleMouseMove = (event: MouseEvent) => {
-      mouse.x = event.x;
-      mouse.y = event.y;
-    };
-
-    const handleMouseOut = () => {
-      mouse.x = null;
-      mouse.y = null;
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseout", handleMouseOut);
-
-    class Particle {
-      x: number;
-      y: number;
-      directionX: number;
-      directionY: number;
-      size: number;
-
-      constructor(x: number, y: number, directionX: number, directionY: number, size: number) {
-        this.x = x;
-        this.y = y;
-        this.directionX = directionX;
-        this.directionY = directionY;
-        this.size = size;
-      }
-
-      draw() {
-        if (!ctx) return;
+    const frame = () => {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        if (p.x > width || p.x < 0) p.vx = -p.vx;
+        if (p.y > height || p.y < 0) p.vy = -p.vy;
+        const dx = mouse.x - p.x;
+        const dy = mouse.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 120) {
+          const force = (120 - dist) / 120;
+          p.x -= (dx / dist) * force * 3;
+          p.y -= (dy / dist) * force * 3;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
-        ctx.fillStyle = particleColor;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, 0.4)`;
         ctx.fill();
       }
-
-      update() {
-        if (!canvas) return;
-        
-        if (this.x > canvas.width || this.x < 0) {
-          this.directionX = -this.directionX;
-        }
-        if (this.y > canvas.height || this.y < 0) {
-          this.directionY = -this.directionY;
-        }
-
-        // Collision detection - mouse position / particle position
-        if (mouse.x !== null && mouse.y !== null) {
-          const dx = mouse.x - this.x;
-          const dy = mouse.y - this.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          
-          if (distance < mouse.radius) {
-            // Repel
-            const forceDirectionX = dx / distance;
-            const forceDirectionY = dy / distance;
-            const maxDistance = mouse.radius;
-            const force = (maxDistance - distance) / maxDistance;
-            const directionX = forceDirectionX * force * 3; // Interaction speed
-            const directionY = forceDirectionY * force * 3;
-
-            if (this.x < canvas.width && this.x > 0) this.x -= directionX;
-            if (this.y < canvas.height && this.y > 0) this.y -= directionY;
-          }
-        }
-
-        this.x += this.directionX;
-        this.y += this.directionY;
-        this.draw();
-      }
-    }
-
-    function init() {
-      if (!canvas) return;
-      particlesArray = [];
-      updateColors();
-      for (let i = 0; i < numberOfParticles; i++) {
-        const size = Math.random() * 2 + 0.5;
-        const x = Math.random() * (canvas.width - size * 2 - size * 2) + size * 2;
-        const y = Math.random() * (canvas.height - size * 2 - size * 2) + size * 2;
-        // Slow drifting
-        const directionX = Math.random() * 0.5 - 0.25;
-        const directionY = Math.random() * 0.5 - 0.25;
-
-        particlesArray.push(new Particle(x, y, directionX, directionY, size));
-      }
-    }
-
-    function connect() {
-      if (!ctx) return;
-      const maxDistance = 20000; // squared distance -> ~141px
-      for (let a = 0; a < particlesArray.length; a++) {
-        for (let b = a; b < particlesArray.length; b++) {
-          const distance =
-            (particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x) +
-            (particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y);
-            
-          if (distance < maxDistance) {
-            let opacityValue = 1 - distance / maxDistance;
-            if (opacityValue < 0) opacityValue = 0;
-            opacityValue = opacityValue * 0.25; // Scale down max opacity
-            
-            ctx.strokeStyle = `rgba(${lineColorRGB}, ${opacityValue})`;
-            ctx.lineWidth = 1;
+      const max = LINK_DISTANCE * LINK_DISTANCE;
+      ctx.lineWidth = 1;
+      for (let a = 0; a < particles.length; a++) {
+        for (let b = a + 1; b < particles.length; b++) {
+          const d = (particles[a].x - particles[b].x) ** 2 + (particles[a].y - particles[b].y) ** 2;
+          if (d < max) {
+            ctx.strokeStyle = `rgba(${rgb}, ${(1 - d / max) * 0.25})`;
             ctx.beginPath();
-            ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
-            ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+            ctx.moveTo(particles[a].x, particles[a].y);
+            ctx.lineTo(particles[b].x, particles[b].y);
             ctx.stroke();
           }
         }
       }
-    }
-
-    function animate() {
-      if (!canvas || !ctx) return;
-      animationFrameId = requestAnimationFrame(animate);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      for (let i = 0; i < particlesArray.length; i++) {
-        particlesArray[i].update();
-      }
-      connect();
-    }
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      init();
+      if (running) raf = requestAnimationFrame(frame);
     };
 
-    window.addEventListener("resize", resize);
+    const start = () => {
+      if (running) return;
+      running = true;
+      raf = requestAnimationFrame(frame);
+    };
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+    const onVisibility = () => (document.hidden ? stop() : start());
+    const onMove = (event: MouseEvent) => {
+      mouse.x = event.clientX;
+      mouse.y = event.clientY;
+    };
+    const onLeave = () => {
+      mouse.x = mouse.y = -1e4;
+    };
+    const onReduce = () => {
+      if (reduced.matches) {
+        stop();
+        ctx.clearRect(0, 0, width, height);
+      } else start();
+    };
+
     resize();
-    animate();
-
+    start();
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", onVisibility);
+    reduced.addEventListener("change", onReduce);
+    if (fine) {
+      window.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseleave", onLeave);
+    }
     return () => {
+      stop();
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseout", handleMouseOut);
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener("visibilitychange", onVisibility);
+      reduced.removeEventListener("change", onReduce);
+      window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseleave", onLeave);
     };
-  }, [mounted, theme, systemTheme]);
+  }, [quiet, resolvedTheme]);
 
-  if (!mounted) return null;
+  if (quiet) return null;
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none opacity-70 transition-opacity duration-1000 -z-10"
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none opacity-70 -z-10"
     />
   );
 }

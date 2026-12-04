@@ -49,7 +49,7 @@ export default function TopicsPage() {
                   />
                 </h2>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">{topic.short}</p>
-                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground/70">
+                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   {postCount} {postCount === 1 ? "post" : "posts"} · {projectCount}{" "}
                   {projectCount === 1 ? "project" : "projects"}
                 </p>

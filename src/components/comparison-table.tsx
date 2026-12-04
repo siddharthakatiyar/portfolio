@@ -11,7 +11,7 @@ export function ComparisonTable({ children }: { children: React.ReactNode }) {
 export function ComparisonHeader({ children }: { children: React.ReactNode }) {
   return (
     <thead>
-      <tr className="border-b border-border/60 bg-muted/40 text-[11px] uppercase tracking-widest font-semibold text-muted-foreground/70">
+      <tr className="border-b border-border/60 bg-muted/40 text-[11px] uppercase tracking-widest font-semibold text-muted-foreground">
         {children}
       </tr>
     </thead>

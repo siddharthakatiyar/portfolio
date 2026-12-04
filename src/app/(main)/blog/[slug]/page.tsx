@@ -162,17 +162,18 @@ export default async function BlogPostPage({ params }: Props) {
                 src={post.meta.coverImage}
                 alt={post.meta.title}
                 fill
+                sizes="(min-width: 1024px) 850px, 100vw"
                 className="object-cover"
                 priority
               />
             </div>
           )}
           {post.meta.coverImage && post.meta.coverCredit && (
-            <p className="-mt-7 mb-8 text-[11px] text-muted-foreground/70">{post.meta.coverCredit}</p>
+            <p className="-mt-7 mb-8 text-[11px] text-muted-foreground">{post.meta.coverCredit}</p>
           )}
 
           <header className="mt-4">
-            <div className="flex items-center flex-wrap gap-x-3 gap-y-2 text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/60 mb-4">
+            <div className="flex items-center flex-wrap gap-x-3 gap-y-2 text-[11px] uppercase tracking-wider font-semibold text-muted-foreground mb-4">
               <time dateTime={post.meta.pubDate}>{formattedDate}</time>
               <span>•</span>
               <span>{post.meta.readingTime} min read</span>
@@ -199,18 +200,18 @@ export default async function BlogPostPage({ params }: Props) {
                 />
                 <div>
                   <p className="font-semibold text-xs text-foreground/90">Siddhartha Katiyar</p>
-                  <p className="text-[10px] text-muted-foreground">{profile.title}</p>
+                  <p className="text-[11px] text-muted-foreground">{profile.title}</p>
                 </div>
               </div>
               
               <div className="flex flex-wrap gap-1.5">
                 {post.meta.tags.slice(0, 5).map((tag) => (
-                  <Badge key={tag} variant="secondary" className="font-medium text-[9px] uppercase tracking-widest px-1.5 py-0">
+                  <Badge key={tag} variant="secondary" className="font-medium text-[11px] uppercase tracking-widest px-1.5 py-0">
                     {tag}
                   </Badge>
                 ))}
                 {post.meta.tags.length > 5 && (
-                  <span className="text-[9px] text-muted-foreground/50 self-center uppercase tracking-widest">
+                  <span className="text-[11px] text-muted-foreground self-center uppercase tracking-widest">
                     +{post.meta.tags.length - 5}
                   </span>
                 )}
@@ -220,9 +221,13 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
 
         <div className="max-w-screen-xl mx-auto relative flex flex-col lg:flex-row lg:items-start lg:justify-center gap-12">
-          <main className="w-full lg:w-auto max-w-[850px]">
+          <div className="w-full lg:w-auto max-w-[850px]">
             
             <MDXCodeBlock />
+
+            <div className="lg:hidden">
+              <TableOfContents collapsible />
+            </div>
 
             {seriesPosts.length > 1 && <SeriesNav current={post.slug} name={post.meta.series!.name} posts={seriesPosts} />}
 
@@ -293,6 +298,7 @@ export default async function BlogPostPage({ params }: Props) {
                       tags={rp.meta.tags}
                       readingTime={rp.meta.readingTime}
                       coverImage={rp.meta.coverImage}
+                      headingLevel={4}
                     />
                   ))}
                 </div>
@@ -302,7 +308,7 @@ export default async function BlogPostPage({ params }: Props) {
             <div className="mt-12">
               <Comments />
             </div>
-          </main>
+          </div>
 
           <aside className="hidden lg:block lg:absolute lg:left-[calc(50%+425px+2rem)] w-[240px] shrink-0">
             <div className="sticky top-24 space-y-8">

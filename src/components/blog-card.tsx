@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ViewCounter } from "@/components/view-counter";
 
@@ -12,9 +12,12 @@ interface BlogCardProps {
   tags: string[];
   readingTime: number;
   coverImage?: string;
+  /** Heading level for the title: 2 under a page <h1>, 3 under a section <h2>. */
+  headingLevel?: 2 | 3 | 4;
 }
 
-export function BlogCard({ title, description, pubDate, slug, tags, readingTime, coverImage }: BlogCardProps) {
+export function BlogCard({ title, description, pubDate, slug, tags, readingTime, coverImage, headingLevel = 3 }: BlogCardProps) {
+  const Heading = `h${headingLevel}` as const;
   const formattedDate = new Date(pubDate).toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
@@ -36,16 +39,16 @@ export function BlogCard({ title, description, pubDate, slug, tags, readingTime,
               />
             </div>
           )}
-          <div className="flex items-center flex-wrap gap-x-3 gap-y-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 mb-2">
+          <div className="flex items-center flex-wrap gap-x-3 gap-y-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-2">
             <time dateTime={pubDate}>{formattedDate}</time>
             <span>•</span>
             <span>{readingTime} min read</span>
             <span>•</span>
             <ViewCounter slug={slug} trackView={false} />
           </div>
-          <CardTitle className="text-lg md:text-xl group-hover:text-primary transition-colors leading-snug">
+          <Heading className="font-heading text-lg md:text-xl font-medium group-hover:text-primary transition-colors leading-snug">
             {title}
-          </CardTitle>
+          </Heading>
           <CardDescription className="mt-2 line-clamp-3 text-sm leading-relaxed">
             {description}
           </CardDescription>
@@ -56,13 +59,13 @@ export function BlogCard({ title, description, pubDate, slug, tags, readingTime,
               <Badge 
                 key={tag} 
                 variant="outline" 
-                className="font-normal text-[10px] uppercase tracking-wider border-border/60 text-muted-foreground group-hover:border-primary/30 group-hover:text-primary transition-colors"
+                className="font-normal text-[11px] uppercase tracking-wider border-border/60 text-muted-foreground group-hover:border-primary/30 group-hover:text-primary transition-colors"
               >
                 {tag}
               </Badge>
             ))}
             {tags?.length > 4 && (
-              <span className="text-[10px] text-muted-foreground/50 self-center">
+              <span className="text-[11px] text-muted-foreground self-center">
                 +{tags.length - 4} more
               </span>
             )}

@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import Image, { type ImageProps } from "next/image";
 
+import { LoopVideo } from "@/components/loop-video";
 import { Callout } from "@/components/callout";
 import { StatCard, StatCards } from "@/components/stat-card";
 import { ComparisonTable, ComparisonHeader, ComparisonRow } from "@/components/comparison-table";
@@ -27,6 +28,7 @@ export const mdxComponents: MDXComponents = {
       </div>
     ),
     Callout,
+    LoopVideo,
     StatCard,
     StatCards,
     ComparisonTable,

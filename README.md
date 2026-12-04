@@ -12,10 +12,13 @@ Welcome to my personal portfolio and blog! This is a modern, interactive web app
 
 ## Features
 
-- 🖥️ **Interactive Terminal**: An interactive command-line interface that can navigate a virtual filesystem, read files, change themes, and run commands like `ls`, `cd`, `cat`, and `blog`.
-- 📝 **Markdown Blog**: Full-featured blog with support for MDX, syntax highlighting, reading time, related posts, and copy-to-clipboard functionality.
-- 🎨 **Theming**: Dark/Light mode support with a custom sound engine (which remembers your preferences).
-- 🚀 **Performance**: Optimized for speed with Next.js Turbopack and Vercel Analytics.
+- **Interactive terminal** on the homepage: a virtual filesystem with `ls`, `cd`, `cat`, `projects`, `open <project>` and more. The boot animation runs on the first visit only and is skipped for reduced motion.
+- **Writing**: MDX posts with typed, build-validated frontmatter, topic hubs, series navigation, related posts, RSS and per-post Open Graph images. Short **Notes** have their own feed.
+- **Projects** with case studies and live GitHub and npm numbers, plus a live feed of open-source contributions.
+- **Search** across posts, projects, topics and notes (`/search`, a build-time index, no third-party service).
+- **Newsletter** through a small Buttondown route, with the sign-up source stored as a tag.
+- **Structured data** (JSON-LD graph), `sitemap.xml`, `llms.txt` and a regression check (`npm run check:seo`).
+- Accessible by default: skip link, labelled landmarks, reduced-motion support, Lighthouse accessibility 100.
 
 ## Getting Started
 
@@ -51,13 +54,19 @@ Open [http://localhost:8080](http://localhost:8080) in your browser to see the r
 
 ## Project Structure
 
-- `src/app`: Next.js App Router pages and API routes.
-- `src/components`: React components (UI, Terminal, Header, etc.).
-- `src/lib`: Utilities, Terminal data filesystem config, and sound engine.
-- `content/posts`: MDX blog posts. The filename is the slug, so `content/posts/my-post.mdx` is served at `/blog/my-post`.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for how the pieces fit together, and [docs/PUBLISHING.md](docs/PUBLISHING.md) for how to add a post, note or project.
 
-## Usage
+- `src/app`: App Router pages and API routes.
+- `src/content`: typed, zod-validated site content (profile, experience, projects, topics, now, uses).
+- `src/components`, `src/lib`: UI, terminal, and server helpers (blog, feeds, JSON-LD, search index, integrations).
+- `content/posts`, `content/notes`: MDX. The filename is the slug.
+- `scripts`: post-build checks (`check:seo`, `check:links`, `check:budgets`).
 
-- **Navigating the Terminal:** Try running `help` to see the available commands. You can type `ls` to list directories, `cd projects` to navigate, and `cat jsmon.md` to read text files.
-- **Toggle Sound:** You can enable or disable the retro terminal typing sounds using the volume icon in the terminal window's top right header.
-- **Publishing:** Add or edit an `.mdx` file in `content/posts` and open a pull request. Frontmatter supports `status` values `published`, `draft`, and `archived`.
+## Quality checks
+
+```bash
+npm run lint && npx tsc --noEmit && npm run build
+npm run check:seo && npm run check:links && npm run check:budgets
+```
+
+CI runs the same commands, then Lighthouse (`lighthouserc.json`). Performance numbers over time are in [docs/baseline-2026-12.md](docs/baseline-2026-12.md).

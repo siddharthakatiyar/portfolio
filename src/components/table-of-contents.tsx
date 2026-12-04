@@ -15,7 +15,7 @@ function readHeadings(): Heading[] {
   }));
 }
 
-export function TableOfContents() {
+export function TableOfContents({ collapsible = false }: { collapsible?: boolean }) {
   const activeIdRef = useRef("");
 
   const headings = useDomSnapshot(readHeadings, EMPTY_HEADINGS);
@@ -49,9 +49,7 @@ export function TableOfContents() {
 
   if (headings.length === 0) return null;
 
-  return (
-    <div className="space-y-4">
-      <h3 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">On this page</h3>
+  const list = (
       <ul className="space-y-2 text-sm">
         {headings.map((heading) => (
           <li
@@ -67,7 +65,8 @@ export function TableOfContents() {
               }`}
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById(heading.id)?.scrollIntoView({ behavior: "smooth" });
+                const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                document.getElementById(heading.id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
               }}
             >
               {heading.text}
@@ -75,6 +74,21 @@ export function TableOfContents() {
           </li>
         ))}
       </ul>
-    </div>
+  );
+
+  if (collapsible) {
+    return (
+      <details className="mb-8 rounded-xl border border-border/50 bg-muted/20 p-4 not-prose">
+        <summary className="cursor-pointer text-sm font-medium">On this page</summary>
+        <div className="mt-3">{list}</div>
+      </details>
+    );
+  }
+
+  return (
+    <nav aria-label="On this page" className="space-y-4">
+      <h2 className="font-medium text-sm text-muted-foreground uppercase tracking-wider">On this page</h2>
+      {list}
+    </nav>
   );
 }
