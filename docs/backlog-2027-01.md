@@ -3,7 +3,6 @@
 Carried over from the December plan and from what Phase 4 turned up.
 
 ## Content (needs the author)
-- Corrected migration figures and the Jsmon start month (still pending from Phase 2).
 - Résumé PDF at `content/resume.pdf`, then drop `profile.resumeUrl` if the Drive copy is no longer needed.
 - First entries for `/now`, `/uses` and `/notes`; the sections are built and hidden until then.
 - Review the ContextOS and ThrottleX case-study text in `src/content/projects.ts`.
