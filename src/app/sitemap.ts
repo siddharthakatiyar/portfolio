@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getListedPosts, getIndexableTopics, postLastModified } from "@/lib/blog";
 import { absoluteUrl, siteConfig } from "@/lib/site";
-import { projects } from "@/content";
+import { getNotes } from "@/lib/notes";
+import { now, projects, uses } from "@/content";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getListedPosts();
@@ -24,6 +25,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/about"), lastModified: hubLastModified },
   ];
 
+  const notes = getNotes();
+  const latestNote = notes[0] ? new Date(notes[0].date) : null;
+  // Optional sections are listed only once they have content.
+  if (now.items.length > 0) {
+    const newest = [...now.items].sort((a, b) => b.date.localeCompare(a.date))[0].date;
+    routes.push({ url: absoluteUrl("/now"), lastModified: new Date(newest) });
+  }
+  if (uses.groups.length > 0) {
+    routes.push({ url: absoluteUrl("/uses"), lastModified: uses.updatedAt ? new Date(uses.updatedAt) : hubLastModified });
+  }
+  if (latestNote) routes.push({ url: absoluteUrl("/notes"), lastModified: latestNote });
+  const noteRoutes: MetadataRoute.Sitemap = notes.map((note) => ({
+    url: absoluteUrl(`/notes/${note.slug}`),
+    lastModified: new Date(note.date),
+  }));
+
   const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
     url: absoluteUrl(`/projects/${project.slug}`),
     lastModified: new Date(project.updatedAt),
@@ -40,5 +57,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: postLastModified(post),
   }));
 
-  return [...routes, ...projectRoutes, ...topicRoutes, ...postRoutes];
+  return [...routes, ...projectRoutes, ...topicRoutes, ...postRoutes, ...noteRoutes];
 }

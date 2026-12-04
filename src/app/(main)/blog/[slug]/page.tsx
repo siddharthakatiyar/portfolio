@@ -9,6 +9,7 @@ import {
   canonicalPostUrl,
   getPostBySlug,
   getRelatedPosts,
+  getSeriesPosts,
   getTopicsForPost,
   getRenderablePosts,
   isIndexable,
@@ -24,6 +25,8 @@ import { TableOfContents } from "@/components/table-of-contents";
 import { BlogCard } from "@/components/blog-card";
 import { ReadingProgress } from "@/components/reading-progress";
 import { Comments } from "@/components/comments";
+import { Newsletter } from "@/components/newsletter";
+import { SeriesNav } from "@/components/series-nav";
 import { Badge } from "@/components/ui/badge";
 import { MDXCodeBlock } from "@/components/mdx-code-block";
 import { ViewCounter } from "@/components/view-counter";
@@ -117,6 +120,7 @@ export default async function BlogPostPage({ params }: Props) {
   };
 
   const relatedPosts = getRelatedPosts(post.slug, post.meta.tags, 2);
+  const seriesPosts = getSeriesPosts(post);
 
   const canonical = canonicalPostUrl(post);
   const postTopics = getTopicsForPost(post);
@@ -162,6 +166,9 @@ export default async function BlogPostPage({ params }: Props) {
                 priority
               />
             </div>
+          )}
+          {post.meta.coverImage && post.meta.coverCredit && (
+            <p className="-mt-7 mb-8 text-[11px] text-muted-foreground/70">{post.meta.coverCredit}</p>
           )}
 
           <header className="mt-4">
@@ -217,6 +224,8 @@ export default async function BlogPostPage({ params }: Props) {
             
             <MDXCodeBlock />
 
+            {seriesPosts.length > 1 && <SeriesNav current={post.slug} name={post.meta.series!.name} posts={seriesPosts} />}
+
             <div className="prose prose-neutral dark:prose-invert max-w-none prose-base md:prose-lg">
               <MDXRemote
                 source={post.content}
@@ -225,7 +234,17 @@ export default async function BlogPostPage({ params }: Props) {
               />
             </div>
             
-            <div className="mt-16 pt-10 border-t border-border/50">
+            <aside aria-labelledby="post-subscribe-heading" className="mt-16 rounded-xl border border-border/50 bg-muted/20 p-6">
+              <h3 id="post-subscribe-heading" className="text-lg font-bold mb-1">
+                Enjoyed this? Get the next one by email.
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                New posts on backend systems, infrastructure and AI agent tooling. No spam.
+              </p>
+              <Newsletter source={`post:${post.slug}`} />
+            </aside>
+
+            <div className="mt-10 pt-10 border-t border-border/50">
               <div className="flex flex-col md:flex-row items-center gap-6 bg-muted/20 p-6 rounded-xl border border-border/50">
                 <Image
                   src="/profile.jpeg"

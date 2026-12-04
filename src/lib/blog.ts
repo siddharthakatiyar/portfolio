@@ -2,7 +2,8 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { absoluteUrl, canonicalUrl } from "@/lib/site";
-import { projects, topics, topicsForTags, type Topic } from "@/content";
+import { projects, topics, topicsForTags, type Topic, type TopicSlug } from "@/content";
+import { postFrontmatterSchema } from "@/lib/post-schema";
 
 const contentDir = path.join(process.cwd(), "content/posts");
 
@@ -19,6 +20,10 @@ export interface PostMeta {
   readingTime: number;
   coverImage?: string;
   canonicalUrl?: string;
+  topics?: TopicSlug[];
+  series?: { name: string; order: number };
+  featured?: boolean;
+  coverCredit?: string;
 }
 
 export interface Post {
@@ -50,6 +55,12 @@ export function getPostBySlug(slug: string): Post {
   const fileContents = fs.readFileSync(fullPath, "utf8");
   const { data, content } = matter(fileContents);
 
+  const parsed = postFrontmatterSchema.safeParse(data);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; ");
+    throw new Error(`Invalid frontmatter in content/posts/${realSlug}: ${issues}`);
+  }
+
   const wordCount = content.split(/\s+/g).length;
   const readingTime = Math.ceil(wordCount / 238);
 
@@ -64,6 +75,10 @@ export function getPostBySlug(slug: string): Post {
       canonicalUrl: typeof data.canonicalUrl === "string" ? data.canonicalUrl : undefined,
       tags: data.tags || [],
       status: normalizeStatus(data.status),
+      topics: parsed.data.topics,
+      series: parsed.data.series,
+      featured: parsed.data.featured,
+      coverCredit: parsed.data.coverCredit,
       readingTime,
     } as PostMeta,
     content,
@@ -151,11 +166,13 @@ export function getRelatedPosts(currentSlug: string, tags: string[], limit = 2):
   return scoredPosts.slice(0, limit).map((sp) => sp.post);
 }
 
-/** Listed posts that carry at least one of the topic's tags. */
+/** Listed posts in a topic: an explicit `topics` entry or any of the topic's tags. */
 export function getPostsForTopic(topic: Topic): Post[] {
   const wanted = new Set(topic.tags);
-  return getListedPosts().filter((post) =>
-    (post.meta.tags ?? []).some((tag) => wanted.has(tag.toLowerCase()))
+  return getListedPosts().filter(
+    (post) =>
+      (post.meta.topics ?? []).includes(topic.slug) ||
+      (post.meta.tags ?? []).some((tag) => wanted.has(tag.toLowerCase()))
   );
 }
 
@@ -170,5 +187,16 @@ export function getIndexableTopics(): Topic[] {
 }
 
 export function getTopicsForPost(post: Post): Topic[] {
-  return topicsForTags(post.meta.tags ?? []);
+  const inferred = topicsForTags(post.meta.tags ?? []);
+  const explicit = topics.filter((topic) => (post.meta.topics ?? []).includes(topic.slug));
+  return [...new Map([...explicit, ...inferred].map((topic) => [topic.slug, topic])).values()];
+}
+
+/** Listed posts in the same series as `post`, in reading order. Empty when it has no series. */
+export function getSeriesPosts(post: Post): Post[] {
+  const series = post.meta.series;
+  if (!series) return [];
+  return getListedPosts()
+    .filter((other) => other.meta.series?.name === series.name)
+    .sort((a, b) => (a.meta.series?.order ?? 0) - (b.meta.series?.order ?? 0));
 }

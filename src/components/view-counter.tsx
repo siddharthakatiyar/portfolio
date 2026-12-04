@@ -4,7 +4,11 @@ import { useEffect } from "react";
 import useSWR from "swr";
 import { Eye } from "lucide-react";
 
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+const fetcher = (url: string) =>
+  fetch(url).then((res) => {
+    if (!res.ok) throw new Error("views unavailable");
+    return res.json();
+  });
 
 interface ViewCounterProps {
   slug: string;
@@ -17,15 +21,21 @@ export function ViewCounter({ slug, trackView = false }: ViewCounterProps) {
   });
 
   useEffect(() => {
-    if (trackView) {
-      // We don't await this because we don't want to block rendering
-      fetch(`/api/views/${slug}`, {
-        method: "POST",
-      }).then(() => {
-        // Re-fetch to get the updated count
-        mutate();
-      });
+    if (!trackView) return;
+    // Count once per browser session so refreshes and back-navigation don't inflate the number.
+    const key = `viewed:${slug}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      // Storage unavailable: fall through and let the server rate limit decide.
     }
+    fetch(`/api/views/${slug}`, { method: "POST" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        if (body && typeof body.views === "number") mutate(body, { revalidate: false });
+      })
+      .catch(() => undefined);
   }, [slug, trackView, mutate]);
 
   const views = data?.views;

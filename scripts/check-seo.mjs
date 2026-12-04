@@ -199,6 +199,9 @@ if (!fs.existsSync(rssPath)) {
   for (const title of [...xml.matchAll(/<title>([\s\S]*?)<\/title>/g)].map((m) => m[1])) {
     if (!title.startsWith("<![CDATA[") && /[<>]/.test(title)) fail(`rss.xml title has unescaped markup: ${title}`);
   }
+  if (!new RegExp(`<atom:link[^>]+href="${origin}/rss.xml"[^>]+rel="self"`).test(xml)) {
+    fail("rss.xml has no atom:link rel=self pointing at the www feed URL");
+  }
   const links = [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((match) => decode(match[1].trim()));
   for (const post of posts) {
     const loc = `${origin}/blog/${post.slug}`;
@@ -219,6 +222,26 @@ if (fs.existsSync(robotsPath)) {
     if (!value.startsWith(`${origin}/`)) fail(`robots.txt sitemap is not on the www host: ${value}`);
   }
   if (!/disallow:\s*\/api\//i.test(text)) fail("robots.txt does not disallow /api/");
+}
+
+// ── llms.txt ───────────────────────────────────────────────────────
+const llmsPath = path.join(appDir, "llms.txt.body");
+if (!fs.existsSync(llmsPath)) {
+  fail(`Missing ${llmsPath}`);
+} else {
+  const text = fs.readFileSync(llmsPath, "utf8");
+  if (!text.startsWith("# ")) fail("llms.txt must start with an H1 title");
+  for (const url of text.match(/\((https?:\/\/[^)]+)\)/g) ?? []) {
+    const href = url.slice(1, -1);
+    if (href.includes("siddhartha") && !href.startsWith(`${origin}/`) && !href.includes("github.com")) {
+      fail(`llms.txt links off the www host: ${href}`);
+    }
+  }
+  for (const post of posts) {
+    const listed = text.includes(`${origin}/blog/${post.slug})`);
+    if (post.status === "published" && !listed) fail(`Published post missing from llms.txt: ${post.slug}`);
+    if (post.status !== "published" && listed) fail(`${post.status} post is in llms.txt: ${post.slug}`);
+  }
 }
 
 // ── Structured data ────────────────────────────────────────────────

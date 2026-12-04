@@ -124,7 +124,7 @@ export default async function Home() {
                 Notes on backend systems, infrastructure and the tooling behind AI coding agents. No spam, ever.
               </p>
               <div className="flex justify-center mb-8">
-                <Newsletter />
+                <Newsletter source="home" />
               </div>
               <p className="text-sm text-muted-foreground">
                 Or just say hi:{" "}

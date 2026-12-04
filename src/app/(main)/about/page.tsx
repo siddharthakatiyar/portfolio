@@ -343,7 +343,7 @@ export default function AboutPage() {
               <Button
                 render={
                   <Link
-                    href={profile.resumeUrl}
+                    href={profile.resumePath}
                     target="_blank"
                     rel="noopener noreferrer"
                   />

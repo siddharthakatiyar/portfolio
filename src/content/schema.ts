@@ -40,7 +40,10 @@ export const profileSchema = z.object({
   honors: z.array(
     z.object({ title: z.string(), description: z.string(), link: z.union([url, z.literal("")]) })
   ),
+  /** Where the résumé actually lives today. /resume.pdf redirects here until a PDF is added to content/. */
   resumeUrl: z.string().min(1),
+  /** The public résumé link used across the site; counted server-side. */
+  resumePath: z.string().startsWith("/"),
   /** This website's own source repository. */
   siteRepo: url,
 });
@@ -122,3 +125,14 @@ export const nowSchema = z.object({
   items: z.array(nowItemSchema),
 });
 export type Now = z.infer<typeof nowSchema>;
+
+export const usesSchema = z.object({
+  updatedAt: isoDate.optional(),
+  groups: z.array(
+    z.object({
+      title: z.string().min(1),
+      items: z.array(z.object({ name: z.string().min(1), note: z.string().optional(), href: z.string().optional() })).min(1),
+    })
+  ),
+});
+export type Uses = z.infer<typeof usesSchema>;
