@@ -14,7 +14,7 @@ Welcome to my personal portfolio and blog! This is a modern, interactive web app
 
 - **Interactive terminal** on the homepage: a virtual filesystem with `ls`, `cd`, `cat`, `projects`, `open <project>` and more. The boot animation runs on the first visit only and is skipped for reduced motion.
 - **Writing**: MDX posts with typed, build-validated frontmatter, topic hubs, series navigation, related posts, RSS and per-post Open Graph images. Short **Notes** have their own feed.
-- **Projects** with case studies and live GitHub and npm numbers, plus a live feed of open-source contributions.
+- **Projects** with case studies and live GitHub and npm numbers.
 - **Search** across posts, projects, topics and notes (`/search`, a build-time index, no third-party service).
 - **Newsletter** through a small Buttondown route, with the sign-up source stored as a tag.
 - **Structured data** (JSON-LD graph), `sitemap.xml`, `llms.txt` and a regression check (`npm run check:seo`).

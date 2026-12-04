@@ -62,7 +62,7 @@ status: published        # or draft (dev and previews only)
 |---|---|---|
 | `BUTTONDOWN_API_KEY` | `/api/subscribe` | The form shows "sign-ups are paused" |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_*`) | view counts, résumé counter, rate limits | Counters show 0, nothing is written, rate limits fail open |
-| `GITHUB_TOKEN` (no scopes needed) | repo stats and the contributions feed | Unauthenticated GitHub API (60 requests/hour) |
+| `GITHUB_TOKEN` (no scopes needed) | repo stats | Unauthenticated GitHub API (60 requests/hour) |
 
 Counters only change on production (`VERCEL_ENV=production`), so previews and local dev never touch live numbers. Bots are ignored, and a single IP is limited to 5 counted views per post per 10 minutes.
 
