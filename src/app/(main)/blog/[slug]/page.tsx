@@ -9,6 +9,7 @@ import {
   canonicalPostUrl,
   getPostBySlug,
   getRelatedPosts,
+  getTopicsForPost,
   getRenderablePosts,
   isIndexable,
   isReachable,
@@ -16,6 +17,9 @@ import {
   type Post,
 } from "@/lib/blog";
 import { absoluteUrl, siteConfig } from "@/lib/site";
+import { JsonLd } from "@/components/json-ld";
+import { blogPostingNode, breadcrumbNode } from "@/lib/jsonld";
+import { profile } from "@/content";
 import { TableOfContents } from "@/components/table-of-contents";
 import { BlogCard } from "@/components/blog-card";
 import { ReadingProgress } from "@/components/reading-progress";
@@ -114,34 +118,28 @@ export default async function BlogPostPage({ params }: Props) {
 
   const relatedPosts = getRelatedPosts(post.slug, post.meta.tags, 2);
 
-  const articleJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    "headline": post.meta.title,
-    "description": post.meta.description,
-    "datePublished": post.meta.pubDate,
-    "dateModified": post.meta.updatedAt || post.meta.pubDate,
-    "author": {
-      "@type": "Person",
-      "name": "Siddhartha Katiyar",
-      "url": absoluteUrl("/about")
-    },
-    "publisher": {
-      "@type": "Person",
-      "name": "Siddhartha Katiyar"
-    },
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": canonicalPostUrl(post)
-    }
-  };
+  const canonical = canonicalPostUrl(post);
+  const postTopics = getTopicsForPost(post);
+  const articleJsonLd = [
+    blogPostingNode({
+      url: canonical,
+      title: post.meta.title,
+      description: post.meta.description,
+      datePublished: toIsoString(post.meta.pubDate),
+      dateModified: toIsoString(post.meta.updatedAt) ?? toIsoString(post.meta.pubDate),
+      image: post.meta.coverImage ? absoluteUrl(post.meta.coverImage) : undefined,
+      keywords: post.meta.tags,
+    }),
+    breadcrumbNode([
+      { name: "Home", path: "/" },
+      { name: "Writing", path: "/blog" },
+      { name: post.meta.title, path: `/blog/${post.slug}` },
+    ]),
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
-      />
+      <JsonLd data={articleJsonLd} />
       <ReadingProgress />
       <article className="container mx-auto px-4 py-10 md:py-16">
         <div className="glass-panel rounded-3xl p-6 md:p-10 max-w-[1200px] mx-auto">
@@ -194,7 +192,7 @@ export default async function BlogPostPage({ params }: Props) {
                 />
                 <div>
                   <p className="font-semibold text-xs text-foreground/90">Siddhartha Katiyar</p>
-                  <p className="text-[10px] text-muted-foreground">Software Engineer</p>
+                  <p className="text-[10px] text-muted-foreground">{profile.title}</p>
                 </div>
               </div>
               
@@ -239,11 +237,23 @@ export default async function BlogPostPage({ params }: Props) {
                 <div className="flex-1 text-center md:text-left">
                   <h3 className="text-lg font-bold mb-1">Written by Siddhartha Katiyar</h3>
                   <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
-                    Software engineer specializing in infrastructure and security. 
-                    Building high-performance systems at Jsmon.
+                    {profile.tagline}
                   </p>
+                  {postTopics.length > 0 && (
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Topics:{" "}
+                      {postTopics.map((topic, index) => (
+                        <span key={topic.slug}>
+                          {index > 0 && ", "}
+                          <Link href={`/topics/${topic.slug}`} className="font-medium text-primary hover:underline">
+                            {topic.name}
+                          </Link>
+                        </span>
+                      ))}
+                    </p>
+                  )}
                   <div className="flex justify-center md:justify-start gap-4">
-                    <Link href="https://x.com/siddharthakat25" className="text-xs font-medium hover:text-primary transition-colors">Follow on X</Link>
+                    <Link href={profile.social.x} className="text-xs font-medium hover:text-primary transition-colors">Follow on X</Link>
                     <Link href="/about" className="text-xs font-medium hover:text-primary transition-colors">More about me</Link>
                   </div>
                 </div>
@@ -283,12 +293,6 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
         </div>
       </article>
-      {post.meta.jsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(post.meta.jsonLd) }}
-        />
-      )}
     </>
   );
 }

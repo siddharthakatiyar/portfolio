@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og'
 
 
-export const alt = 'Siddhartha Katiyar | Developer Blog'
+export const alt = 'Siddhartha Katiyar | Backend & Infrastructure Engineer'
 export const size = {
   width: 1200,
   height: 630,
@@ -75,7 +75,7 @@ export default async function Image() {
               maxWidth: '800px',
             }}
           >
-            Building reliable systems for the AI era.
+            Backend systems, and the infrastructure AI agents run on.
           </p>
           <div
             style={{

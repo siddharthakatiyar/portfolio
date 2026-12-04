@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { absoluteUrl, canonicalUrl } from "@/lib/site";
+import { projects, topics, topicsForTags, type Topic } from "@/content";
 
 const contentDir = path.join(process.cwd(), "content/posts");
 
@@ -131,14 +132,6 @@ export function canonicalPostUrl(post: Post): string {
   return canonicalUrl(post.meta.canonicalUrl, absoluteUrl(`/blog/${post.slug}`));
 }
 
-export function getAllTags(): string[] {
-  const tags = new Set<string>();
-  getListedPosts().forEach((post) => {
-    post.meta.tags?.forEach((tag) => tags.add(tag));
-  });
-  return Array.from(tags);
-}
-
 export function getRelatedPosts(currentSlug: string, tags: string[], limit = 2): Post[] {
   const allPosts = getListedPosts().filter((post) => post.slug !== currentSlug);
 
@@ -156,4 +149,26 @@ export function getRelatedPosts(currentSlug: string, tags: string[], limit = 2):
   });
 
   return scoredPosts.slice(0, limit).map((sp) => sp.post);
+}
+
+/** Listed posts that carry at least one of the topic's tags. */
+export function getPostsForTopic(topic: Topic): Post[] {
+  const wanted = new Set(topic.tags);
+  return getListedPosts().filter((post) =>
+    (post.meta.tags ?? []).some((tag) => wanted.has(tag.toLowerCase()))
+  );
+}
+
+/** A topic page has something to show when it has a listed post or a project. */
+export function topicHasContent(topic: Topic): boolean {
+  return getPostsForTopic(topic).length > 0 || projects.some((p) => p.topics.includes(topic.slug));
+}
+
+/** Topics worth indexing and linking. Empty topics are left out of the sitemap and marked noindex. */
+export function getIndexableTopics(): Topic[] {
+  return topics.filter(topicHasContent);
+}
+
+export function getTopicsForPost(post: Post): Topic[] {
+  return topicsForTags(post.meta.tags ?? []);
 }

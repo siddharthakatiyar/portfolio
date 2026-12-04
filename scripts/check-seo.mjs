@@ -221,6 +221,81 @@ if (fs.existsSync(robotsPath)) {
   if (!/disallow:\s*\/api\//i.test(text)) fail("robots.txt does not disallow /api/");
 }
 
+// ── Structured data ────────────────────────────────────────────────
+function jsonLdNodes(html, rel) {
+  const blocks = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
+  const nodes = [];
+  for (const block of blocks) {
+    let data;
+    try {
+      data = JSON.parse(block[1]);
+    } catch {
+      fail(`${rel} has JSON-LD that is not valid JSON`);
+      continue;
+    }
+    for (const item of Array.isArray(data) ? data : [data]) {
+      if (item && Array.isArray(item["@graph"])) nodes.push(...item["@graph"]);
+      else if (item) nodes.push(item);
+    }
+  }
+  return nodes;
+}
+
+function nodeTypes(nodes) {
+  return nodes.flatMap((node) => (Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]]));
+}
+
+const expectedTypes = {
+  "index.html": ["WebSite", "Person"],
+  "about.html": ["ProfilePage", "Person", "BreadcrumbList"],
+  "projects.html": ["CollectionPage", "BreadcrumbList"],
+  "topics.html": ["CollectionPage", "BreadcrumbList"],
+};
+for (const file of htmlFiles) {
+  const rel = path.relative(appDir, file);
+  const html = fs.readFileSync(file, "utf8");
+  const nodes = jsonLdNodes(html, rel);
+  const types = nodeTypes(nodes);
+  const wanted = expectedTypes[rel] ?? [];
+  if (rel.startsWith(`projects${path.sep}`)) wanted.push("SoftwareSourceCode", "BreadcrumbList");
+  if (rel.startsWith(`topics${path.sep}`)) wanted.push("CollectionPage", "BreadcrumbList");
+  if (rel.startsWith(`blog${path.sep}`)) wanted.push("BlogPosting", "BreadcrumbList");
+  for (const type of wanted) {
+    if (!types.includes(type)) fail(`${rel} is missing JSON-LD type ${type}`);
+  }
+  for (const type of new Set(types)) {
+    // One Person and one BlogPosting per page: duplicates confuse rich-result parsers.
+    if (["Person", "BlogPosting", "SoftwareSourceCode"].includes(type) && types.filter((x) => x === type).length > 1) {
+      fail(`${rel} has more than one JSON-LD ${type}`);
+    }
+  }
+  for (const node of nodes) {
+    for (const key of ["url", "@id"]) {
+      const value = node[key];
+      if (typeof value === "string" && /^https?:\/\//.test(value) && value !== origin && !value.startsWith(`${origin}/`)) {
+        fail(`${rel} JSON-LD ${node["@type"]} ${key} is not on the www host: ${value}`);
+      }
+    }
+  }
+}
+
+// ── Hub pages in the sitemap ───────────────────────────────────────
+if (fs.existsSync(sitemapPath)) {
+  const xml = fs.readFileSync(sitemapPath, "utf8");
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => decode(match[1].trim()));
+  for (const required of ["/projects", "/topics", "/about", "/blog"]) {
+    if (!locs.includes(`${origin}${required}`)) fail(`Sitemap is missing ${required}`);
+  }
+  for (const loc of locs) {
+    const rel = loc.slice(origin.length + 1);
+    if (!rel || rel.startsWith("blog/")) continue;
+    const built = htmlFiles.some((file) => path.relative(appDir, file) === `${rel}.html`);
+    if (!built) fail(`Sitemap lists a page that was not built: ${loc}`);
+    const html = built ? fs.readFileSync(path.join(appDir, `${rel}.html`), "utf8") : "";
+    if (/<meta[^>]+name="robots"[^>]+noindex/i.test(html)) fail(`Sitemap lists a noindex page: ${loc}`);
+  }
+}
+
 if (failures.length > 0) {
   console.error(`check:seo failed (${failures.length})`);
   for (const message of failures) console.error(`- ${message}`);

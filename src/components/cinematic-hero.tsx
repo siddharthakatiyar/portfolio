@@ -2,6 +2,7 @@ import { Terminal } from "./terminal/terminal";
 import { ScrollIndicator } from "./scroll-indicator";
 import { Button } from "./ui/button";
 import Link from "next/link";
+import { profile } from "@/content";
 
 export function CinematicHero() {
   return (
@@ -9,19 +10,19 @@ export function CinematicHero() {
       <div className="flex w-full items-center justify-center gap-12 flex-col lg:flex-row">
         <div className="max-w-xl text-center lg:text-left flex-1 mt-10 lg:mt-0">
           <h1 className="text-4xl md:text-5xl lg:text-4xl xl:text-5xl 2xl:text-6xl font-bold tracking-tight mb-6 leading-tight text-balance">
-            Backend systems, and the infrastructure AI agents run on.
+            {profile.heroHeading}
           </h1>
           <p className="text-base md:text-xl text-muted-foreground mb-10 font-medium">
-            I build reliable backends at Jsmon and open-source tools like ContextOS, a local-first context engine for AI coding agents.
+            {profile.heroSubheading}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
             <Button render={<Link href="/blog" />} size="lg" nativeButton={false}>
               Read the writing
             </Button>
-            <Button render={<Link href="/about" />} variant="outline" size="lg" nativeButton={false}>
-              More about me
+            <Button render={<Link href="/projects" />} variant="outline" size="lg" nativeButton={false}>
+              See the projects
             </Button>
-            <Button render={<Link href="#subscribe" />} variant="ghost" size="lg" nativeButton={false}>
+            <Button render={<Link href="#newsletter" />} variant="ghost" size="lg" nativeButton={false}>
               Subscribe
             </Button>
           </div>

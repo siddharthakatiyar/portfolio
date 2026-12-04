@@ -1,20 +1,21 @@
 import Link from "next/link";
 import { Newsletter } from "@/components/newsletter";
 import { Icons } from "@/components/icons";
+import { profile } from "@/content";
 
 export function Footer() {
   return (
-    <footer className="border-t py-12 bg-background relative z-10">
+    <footer className="border-t py-12 bg-background relative z-10 md:snap-end">
       <div className="container px-4 md:px-8 mx-auto max-w-screen-2xl">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <h3 className="font-bold mb-4 text-lg">siddhartha.<span className="italic font-medium">work</span></h3>
             <p className="text-muted-foreground text-sm mb-6 leading-relaxed max-w-sm">
-              SDE at Jsmon &middot; Competitive Programmer &middot; Writing about systems, databases, and AI engineering
+              {profile.tagline}
             </p>
             <div className="flex space-x-6">
               <a 
-                href="https://github.com/siddharthakatiyar" 
+                href={profile.social.github} 
                 target="_blank" 
                 rel="noreferrer" 
                 className="text-muted-foreground hover:text-foreground transition-colors"
@@ -23,7 +24,7 @@ export function Footer() {
                 <Icons.gitHub className="h-5 w-5" />
               </a>
               <a 
-                href="https://x.com/siddharthakat25" 
+                href={profile.social.x} 
                 target="_blank" 
                 rel="noreferrer" 
                 className="text-muted-foreground hover:text-foreground transition-colors"
@@ -32,7 +33,7 @@ export function Footer() {
                 <Icons.twitter className="h-[18px] w-[18px]" />
               </a>
               <a 
-                href="https://www.linkedin.com/in/siddharthakatiyar/" 
+                href={profile.social.linkedin} 
                 target="_blank" 
                 rel="noreferrer" 
                 className="text-muted-foreground hover:text-foreground transition-colors"
@@ -46,8 +47,11 @@ export function Footer() {
             <h3 className="font-bold mb-4">Quick Links</h3>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link href="/" className="hover:text-foreground">Home</Link></li>
-              <li><Link href="/blog" className="hover:text-foreground">Blog</Link></li>
+              <li><Link href="/blog" className="hover:text-foreground">Writing</Link></li>
+              <li><Link href="/projects" className="hover:text-foreground">Projects</Link></li>
+              <li><Link href="/topics" className="hover:text-foreground">Topics</Link></li>
               <li><Link href="/about" className="hover:text-foreground">About</Link></li>
+              <li><a href="/rss.xml" className="hover:text-foreground">RSS</a></li>
             </ul>
           </div>
           <div id="subscribe" className="flex flex-col items-center md:items-start text-center md:text-left scroll-mt-24">
@@ -59,7 +63,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 text-center text-sm text-muted-foreground">
-          <p>© {new Date().getFullYear()} Siddhartha Katiyar. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {profile.name}. All rights reserved.</p>
         </div>
       </div>
     </footer>
