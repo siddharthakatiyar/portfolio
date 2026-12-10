@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 
-/** Long-form pages stay calm: no particles on posts, notes or project case studies. */
+/** Long-form pages and the homepage (which has its own hero visual) stay calm: no particles there. */
 const QUIET = /^\/(blog|notes|projects)\/[^/]+/;
 
 const MAX_PARTICLES = 60;
@@ -22,7 +22,7 @@ export function BackgroundParticles() {
   const pathname = usePathname();
   const { resolvedTheme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const quiet = QUIET.test(pathname);
+  const quiet = pathname === "/" || QUIET.test(pathname);
 
   useEffect(() => {
     if (quiet) return;
