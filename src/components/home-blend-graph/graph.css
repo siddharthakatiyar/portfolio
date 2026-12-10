@@ -1,0 +1,1194 @@
+/* ==========================================================================
+   Homepage Round 2 — "Living Graph"
+   Strictly scoped under .lg-home so shared header/footer and other routes
+   remain completely untouched.
+   ========================================================================== */
+
+.lg-home {
+  /* Monochrome archival paper + International Vermilion accent (from Option H) */
+  --lg-bg: #faf9f6;
+  --lg-surface: #f2f0ea;
+  --lg-surface-hover: #eae7de;
+  --lg-ink: #0d0d10;
+  --lg-ink-soft: #3a3a42;
+  --lg-muted: #575762;
+  --lg-rule: rgba(13, 13, 16, 0.12);
+  --lg-rule-strong: rgba(13, 13, 16, 0.26);
+  --lg-edge-rest: rgba(13, 13, 16, 0.17);
+  --lg-node-rest: rgba(13, 13, 16, 0.30);
+  --lg-accent: #d9381e;
+  --lg-accent-text: #b82b14;
+  --lg-accent-soft: rgba(217, 56, 30, 0.09);
+
+  /* Typography */
+  --lg-display: var(--font-lg-display), "Anybody", system-ui, sans-serif;
+  --lg-mono: var(--font-lg-mono), "JetBrains Mono", ui-monospace, monospace;
+
+  /* Motion curve (easeOutExpo) */
+  --lg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  z-index: 1;
+  background-color: var(--lg-bg);
+  color: var(--lg-ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dark .lg-home {
+  --lg-bg: #0a0a0c;
+  --lg-surface: #121216;
+  --lg-surface-hover: #191920;
+  --lg-ink: #f4f3ee;
+  --lg-ink-soft: #c8c7c0;
+  --lg-muted: #9898a2;
+  --lg-rule: rgba(244, 243, 238, 0.11);
+  --lg-rule-strong: rgba(244, 243, 238, 0.24);
+  --lg-edge-rest: rgba(244, 243, 238, 0.16);
+  --lg-node-rest: rgba(244, 243, 238, 0.32);
+  --lg-accent: #ff5533;
+  --lg-accent-text: #ff6b4a;
+  --lg-accent-soft: rgba(255, 85, 51, 0.14);
+}
+
+.lg-home ::selection {
+  background-color: var(--lg-accent);
+  color: #ffffff;
+}
+
+.lg-home a:focus-visible,
+.lg-home button:focus-visible {
+  outline: 2px solid var(--lg-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Typography helpers */
+.lg-font-display {
+  font-family: var(--lg-display);
+}
+
+.lg-font-mono {
+  font-family: var(--lg-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.lg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   SCREEN 1: HERO (Full-screen snapped screen + quiet ContextOS graph layer)
+   ========================================================================== */
+
+.lg-hero {
+  position: relative;
+  min-height: calc(100svh - 3.5rem);
+  display: flex;
+  flex-direction: column;
+  padding-top: clamp(1rem, 2.2vh, 1.75rem);
+  padding-bottom: clamp(1rem, 2.2vh, 1.75rem);
+  border-bottom: 1px solid var(--lg-rule);
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .lg-hero {
+    height: calc(100svh - 3.5rem);
+    min-height: 0;
+  }
+}
+
+.lg-node-pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: var(--lg-accent);
+  box-shadow: 0 0 0 3px var(--lg-accent-soft);
+}
+
+.lg-hero-stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.75rem;
+  padding-block: 0.75rem;
+}
+
+.lg-hero-copy {
+  position: relative;
+  z-index: 2;
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.lg-hero-graph-layer {
+  position: relative;
+  z-index: 1;
+  order: 2;
+}
+
+@media (min-width: 1024px) {
+  .lg-hero-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.88fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    padding-block: 0;
+  }
+
+  .lg-hero-copy {
+    order: 1;
+    gap: 1.5rem;
+  }
+
+  .lg-hero-graph-layer {
+    order: 2;
+  }
+}
+
+/* Expressive static variable-font headline (NO scroll-linked morphing) */
+.lg-hero-h1 {
+  font-family: var(--lg-display);
+  font-size: clamp(1.85rem, 7.6vw, 3.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--lg-ink);
+  margin: 0;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .lg-hero-h1 {
+    font-size: clamp(2.75rem, 5.4vw, 4.85rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .lg-hero-h1 {
+    font-size: clamp(2.85rem, 4.75vw, 4.65rem);
+    text-wrap: initial;
+  }
+}
+
+.lg-hero-line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+}
+
+.lg-hero-line-rise {
+  display: inline-block;
+  animation: lgMaskRise 0.65s var(--lg-ease) both;
+}
+
+.lg-hero-line:nth-child(1) .lg-hero-line-rise {
+  animation-delay: 0.04s;
+}
+
+.lg-hero-line:nth-child(2) .lg-hero-line-rise {
+  animation-delay: 0.12s;
+}
+
+.lg-hero-line:nth-child(3) .lg-hero-line-rise {
+  animation-delay: 0.2s;
+}
+
+/* Deliberate static weight & width contrast across lines (Anybody axes) */
+.lg-hero-l1 {
+  font-weight: 840;
+  font-stretch: 108%;
+}
+
+.lg-hero-l2 {
+  font-weight: 430;
+  font-stretch: 90%;
+  color: var(--lg-ink-soft);
+}
+
+.lg-hero-l3 {
+  font-weight: 820;
+  font-stretch: 106%;
+}
+
+.lg-hero-sub {
+  font-size: clamp(1rem, 1.25vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--lg-ink-soft);
+  max-width: 48ch;
+  margin: 0;
+}
+
+.lg-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lg-fade-rise {
+  animation: lgFadeRise 0.6s var(--lg-ease) 0.26s both;
+}
+
+@keyframes lgMaskRise {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes lgFadeRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Primary & Ghost CTAs */
+.lg-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.3rem;
+  font-family: var(--lg-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background-color: var(--lg-ink);
+  color: var(--lg-bg);
+  border: 1px solid var(--lg-ink);
+  transition: background-color 180ms var(--lg-ease), border-color 180ms var(--lg-ease), color 180ms var(--lg-ease);
+}
+
+.lg-cta-primary:hover {
+  background-color: var(--lg-accent);
+  border-color: var(--lg-accent);
+  color: #ffffff;
+}
+
+.lg-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.3rem;
+  font-family: var(--lg-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background-color: transparent;
+  color: var(--lg-ink);
+  border: 1px solid var(--lg-rule-strong);
+  transition: border-color 180ms var(--lg-ease), color 180ms var(--lg-ease), background-color 180ms var(--lg-ease);
+}
+
+.lg-cta-ghost:hover {
+  border-color: var(--lg-ink);
+  background-color: var(--lg-surface);
+}
+
+/* ==========================================================================
+   CONTEXTOS RETRIEVAL GRAPH (Quiet architectural schematic in Living Graph mood)
+   ========================================================================== */
+
+.lg-retrieval-stage {
+  position: relative;
+  border-top: 1px solid var(--lg-rule-strong);
+  border-bottom: 1px solid var(--lg-rule-strong);
+  background-color: transparent;
+}
+
+@media (min-width: 1024px) {
+  .lg-retrieval-stage {
+    border-left: 1px solid var(--lg-rule);
+    padding-left: 1.25rem;
+  }
+}
+
+.lg-retrieval-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--lg-rule);
+}
+
+.lg-retrieval-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--lg-accent);
+  flex-shrink: 0;
+}
+
+.lg-pause-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--lg-rule-strong);
+  background: transparent;
+  color: var(--lg-ink-soft);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 150ms var(--lg-ease), border-color 150ms var(--lg-ease), background-color 150ms var(--lg-ease);
+}
+
+.lg-pause-btn:hover {
+  color: var(--lg-ink);
+  border-color: var(--lg-accent);
+  background-color: var(--lg-accent-soft);
+}
+
+.lg-retrieval-canvas {
+  padding-block: 0.5rem;
+}
+
+.lg-graph-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 290px;
+}
+
+@media (min-width: 1024px) {
+  .lg-graph-svg {
+    max-height: 360px;
+  }
+}
+
+.lg-graph-guide {
+  stroke: var(--lg-rule);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.lg-graph-label {
+  font-family: var(--lg-mono);
+  fill: var(--lg-muted);
+}
+
+.lg-query-box,
+.lg-panel-box {
+  fill: var(--lg-surface);
+  stroke: var(--lg-rule-strong);
+  stroke-width: 1;
+}
+
+.lg-query-port {
+  fill: var(--lg-accent);
+}
+
+.lg-edge-base {
+  fill: none;
+  stroke: var(--lg-edge-rest);
+  stroke-width: 1;
+  transition: opacity 300ms var(--lg-ease);
+}
+
+.lg-node-base {
+  fill: var(--lg-node-rest);
+  transition: fill 300ms var(--lg-ease), stroke 300ms var(--lg-ease), opacity 300ms var(--lg-ease);
+}
+
+.lg-edge-query,
+.lg-edge-hit,
+.lg-edge-expand,
+.lg-edge-send,
+.lg-edge-exit {
+  fill: none;
+  stroke: var(--lg-accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 600ms var(--lg-ease);
+}
+
+.lg-edge-exit {
+  stroke-width: 1.25;
+  opacity: 0.7;
+}
+
+.lg-node-hit {
+  fill: var(--lg-node-rest);
+  transition: fill 300ms var(--lg-ease);
+}
+
+.lg-node-expand {
+  stroke: transparent;
+  stroke-width: 1.5;
+}
+
+.lg-node-ring {
+  fill: none;
+  stroke: var(--lg-accent);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.6);
+  transition: opacity 400ms var(--lg-ease), transform 600ms var(--lg-ease);
+}
+
+.lg-context-row {
+  fill: var(--lg-rule-strong);
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0.35);
+  transition: transform 450ms var(--lg-ease), opacity 300ms var(--lg-ease), fill 300ms var(--lg-ease);
+}
+
+.lg-stub-row {
+  opacity: 0.25;
+  transition: opacity 300ms var(--lg-ease);
+}
+
+.lg-stub-dot,
+.lg-stub-bar {
+  fill: var(--lg-muted);
+}
+
+.lg-budget-track {
+  fill: var(--lg-rule-strong);
+}
+
+.lg-budget-fill {
+  fill: var(--lg-accent);
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 850ms var(--lg-ease);
+}
+
+/* Step 0: Query leaves */
+.lg-retrieval-stage:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"])
+  .lg-edge-query {
+  stroke-dashoffset: 0;
+}
+
+/* Step 1: Search reaches candidate chunks */
+.lg-retrieval-stage:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"])
+  .lg-edge-hit {
+  stroke-dashoffset: 0;
+}
+
+/* Step 2: Ranking keeps top hits */
+.lg-retrieval-stage:is([data-step="2"], [data-step="3"], [data-step="4"]) .lg-node-hit {
+  fill: var(--lg-accent);
+}
+
+.lg-retrieval-stage:is([data-step="2"], [data-step="3"], [data-step="4"]) .lg-node-ring {
+  opacity: 0.65;
+  transform: scale(1);
+}
+
+/* Step 3: Dependency graph expansion */
+.lg-retrieval-stage:is([data-step="3"], [data-step="4"]) .lg-edge-expand {
+  stroke-dashoffset: 0;
+}
+
+.lg-retrieval-stage:is([data-step="3"], [data-step="4"]) .lg-node-expand {
+  fill: var(--lg-bg);
+  stroke: var(--lg-accent);
+}
+
+/* Step 4: Compile context under token budget + trace downward exit */
+.lg-retrieval-stage[data-step="4"] .lg-edge-send,
+.lg-retrieval-stage[data-step="4"] .lg-edge-exit {
+  stroke-dashoffset: 0;
+}
+
+.lg-retrieval-stage[data-step="4"] .lg-context-row {
+  opacity: 1;
+  transform: scaleX(1);
+  fill: var(--lg-ink-soft);
+}
+
+.lg-retrieval-stage[data-step="4"] .lg-stub-row {
+  opacity: 0.7;
+}
+
+.lg-retrieval-stage[data-step="4"] .lg-budget-fill {
+  transform: scaleX(0.62);
+}
+
+.lg-retrieval-stage .lg-context-row:nth-of-type(2) {
+  transition-delay: 80ms;
+}
+
+.lg-retrieval-stage .lg-context-row:nth-of-type(3) {
+  transition-delay: 160ms;
+}
+
+.lg-retrieval-stage[data-step="-1"] .lg-node-base,
+.lg-retrieval-stage[data-step="-1"] .lg-edge-base {
+  opacity: 0.45;
+}
+
+/* 4-Stage Step Legend */
+.lg-retrieval-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--lg-rule);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .lg-retrieval-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.lg-retrieval-steps li {
+  position: relative;
+  padding: 0.55rem 0.6rem;
+  border-left: 1px solid var(--lg-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.lg-retrieval-steps li:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+@media (max-width: 639px) {
+  .lg-retrieval-steps li:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .lg-retrieval-steps li:nth-child(n + 3) {
+    border-top: 1px solid var(--lg-rule);
+  }
+}
+
+.lg-retrieval-steps li::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--lg-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 360ms var(--lg-ease);
+}
+
+.lg-retrieval-steps li[data-active="true"]::before {
+  transform: scaleX(1);
+}
+
+.lg-step-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--lg-ink);
+}
+
+.lg-step-num {
+  font-size: 0.6875rem;
+  color: var(--lg-muted);
+}
+
+.lg-retrieval-steps li[data-active="true"] .lg-step-num {
+  color: var(--lg-accent-text);
+}
+
+.lg-step-name {
+  font-weight: 600;
+}
+
+.lg-step-detail {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--lg-muted);
+}
+
+/* ==========================================================================
+   SCREENS 2–5: PINNED HORIZONTAL CHAPTER TRAVERSAL + SNAP COOPERATION
+   ========================================================================== */
+
+.lg-chapters-track {
+  --ch-p: 0;
+  position: relative;
+}
+
+/* Mobile / short-window / reduced-motion default: vertical snapped screens */
+.lg-snap-layer {
+  display: none;
+}
+
+.lg-chapters-viewport {
+  position: relative;
+}
+
+/* Persistent Graph Traversal Rail */
+.lg-graph-rail {
+  position: relative;
+  z-index: 20;
+  background-color: var(--lg-bg);
+  border-bottom: 1px solid var(--lg-rule);
+  padding-block: 0.75rem;
+}
+
+.lg-rail-nodes {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.75rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lg-rail-nodes::-webkit-scrollbar {
+  display: none;
+}
+
+/* Continuous edge behind the 4 chapter nodes on desktop */
+.lg-rail-edge-track {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .lg-rail-edge-track {
+    display: block;
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    top: 50%;
+    height: 1px;
+    background-color: var(--lg-rule-strong);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .lg-rail-edge-fill {
+    height: 100%;
+    width: 100%;
+    background-color: var(--lg-accent);
+    transform-origin: left center;
+    transform: scaleX(var(--ch-p, 0));
+    will-change: transform;
+  }
+}
+
+.lg-rail-node {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.4rem;
+  background-color: var(--lg-bg);
+  border: 0;
+  cursor: pointer;
+  color: var(--lg-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 200ms var(--lg-ease);
+}
+
+.lg-rail-node:hover {
+  color: var(--lg-ink);
+}
+
+.lg-rail-node[data-state="active"] {
+  color: var(--lg-ink);
+}
+
+.lg-rail-node[data-state="active"] .lg-rail-num {
+  color: var(--lg-accent-text);
+}
+
+.lg-rail-pip {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lg-rail-pip-core {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--lg-rule-strong);
+  background-color: var(--lg-bg);
+  transition: background-color 220ms var(--lg-ease), border-color 220ms var(--lg-ease);
+}
+
+.lg-rail-pip-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--lg-accent);
+  opacity: 0;
+  transform: scale(0.65);
+  transition: opacity 280ms var(--lg-ease), transform 320ms var(--lg-ease);
+}
+
+.lg-rail-node[data-state="visited"] .lg-rail-pip-core {
+  background-color: var(--lg-ink);
+  border-color: var(--lg-ink);
+}
+
+.lg-rail-node[data-state="active"] .lg-rail-pip-core {
+  background-color: var(--lg-accent);
+  border-color: var(--lg-accent);
+}
+
+.lg-rail-node[data-state="active"] .lg-rail-pip-ring {
+  opacity: 0.7;
+  transform: scale(1);
+}
+
+.lg-rail-num {
+  font-size: 0.6875rem;
+}
+
+/* Chapter strip & panels — Mobile / non-pinned vertical snapped screens */
+.lg-chapters-stage {
+  position: relative;
+}
+
+.lg-chapters-strip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.lg-panoramic-corridor {
+  display: none;
+}
+
+.lg-chapter-panel {
+  position: relative;
+  min-height: calc(100svh - 3.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(2.25rem, 5vh, 3.75rem);
+  border-bottom: 1px solid var(--lg-rule);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Desktop pinned horizontal traversal cooperating 1:1 with CSS scroll-snap */
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .lg-chapters-track {
+    /* Exact 4 × viewport-below-header height => 3 × viewport scrollable travel */
+    height: calc(4 * (100svh - 3.5rem));
+  }
+
+  .lg-snap-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    z-index: 0;
+  }
+
+  .lg-snap-stop {
+    height: calc(100svh - 3.5rem);
+    flex: 0 0 calc(100svh - 3.5rem);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .lg-chapters-viewport {
+    position: sticky;
+    top: 3.5rem;
+    height: calc(100svh - 3.5rem);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    z-index: 2;
+  }
+
+  .lg-chapters-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .lg-chapters-strip {
+    flex-direction: row;
+    width: 400%;
+    height: 100%;
+    transform: translate3d(calc(var(--ch-p, 0) * -75%), 0, 0);
+    will-change: transform;
+  }
+
+  .lg-chapter-panel {
+    width: 25%;
+    height: 100%;
+    min-height: 0;
+    padding-top: clamp(1.25rem, 2.5vh, 2rem);
+    padding-bottom: 5.5rem;
+    border-bottom: 0;
+    border-right: 1px solid var(--lg-rule);
+    overflow-y: auto;
+    /* Snap stops live in .lg-snap-layer on desktop */
+    scroll-snap-align: none;
+    scroll-snap-stop: normal;
+  }
+
+  .lg-chapter-panel:last-child {
+    border-right: 0;
+  }
+
+  /* Dedicated unobstructed Living Graph corridor across the bottom of all 4 chapters */
+  .lg-panoramic-corridor {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 84px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .lg-panoramic-spine {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .lg-spine-satellites path {
+    fill: none;
+    stroke: var(--lg-edge-rest);
+    stroke-width: 1;
+    opacity: 0.7;
+  }
+
+  .lg-spine-base {
+    fill: none;
+    stroke: var(--lg-edge-rest);
+    stroke-width: 1.25;
+  }
+
+  .lg-spine-active {
+    fill: none;
+    stroke: var(--lg-accent);
+    stroke-width: 1.75;
+    opacity: 0.8;
+    /* Nodes sit at 5%, 30%, 55%, 80% => clip-path tracks dead-center into every hub */
+    clip-path: inset(0 calc(100% - (5% + var(--ch-p, 0) * 75%)) 0 0);
+  }
+
+  .lg-spine-hub-marker {
+    position: absolute;
+    top: 34px;
+    transform: translate(-50%, -50%);
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lg-spine-hub-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 1.25px solid var(--lg-accent);
+    opacity: 0;
+    transform: scale(0.62);
+    transition: opacity 340ms var(--lg-ease), transform 420ms var(--lg-ease);
+  }
+
+  .lg-spine-hub-core {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: var(--lg-node-rest);
+    transition: background-color 260ms var(--lg-ease);
+  }
+
+  .lg-spine-hub-tag {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--lg-muted);
+    transition: color 260ms var(--lg-ease);
+  }
+
+  .lg-spine-hub-marker[data-lit="true"] .lg-spine-hub-core {
+    background-color: var(--lg-accent);
+  }
+
+  .lg-spine-hub-marker[data-current="true"] .lg-spine-hub-ring {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  .lg-spine-hub-marker[data-current="true"] .lg-spine-hub-tag {
+    color: var(--lg-accent-text);
+  }
+}
+
+/* ==========================================================================
+   CHAPTER TYPOGRAPHY & COMPONENTS
+   ========================================================================== */
+
+.lg-node-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--lg-accent-text);
+  margin: 0 0 0.65rem 0;
+}
+
+.lg-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--lg-accent);
+  flex-shrink: 0;
+}
+
+.lg-chapter-h2 {
+  font-family: var(--lg-display);
+  font-size: clamp(2.5rem, 4.8vw, 4.35rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-weight: 820;
+  font-stretch: 104%;
+  color: var(--lg-ink);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.lg-metric-card {
+  border: 1px solid var(--lg-rule);
+  background-color: var(--lg-surface);
+  padding: 1.1rem 1.25rem;
+  transition: border-color 200ms var(--lg-ease);
+}
+
+.lg-metric-card:hover {
+  border-color: var(--lg-rule-strong);
+}
+
+.lg-metric-figure {
+  font-size: clamp(1.375rem, 2.2vw, 1.85rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 760;
+  font-stretch: 104%;
+  color: var(--lg-ink);
+  margin: 0;
+}
+
+.lg-project-h3 {
+  font-family: var(--lg-display);
+  font-size: clamp(1.625rem, 2.8vw, 2.35rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  font-weight: 780;
+  font-stretch: 106%;
+  color: var(--lg-ink);
+  margin: 0;
+}
+
+.lg-secondary-h3 {
+  font-family: var(--lg-display);
+  font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 680;
+  font-stretch: 102%;
+  color: var(--lg-ink);
+  margin: 0;
+}
+
+.lg-contact-sub {
+  font-family: var(--lg-display);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 650;
+  font-stretch: 102%;
+  color: var(--lg-ink);
+  margin: 0;
+}
+
+/* Writing rows */
+.lg-post-row {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr auto;
+  gap: 0.65rem 1.15rem;
+  align-items: start;
+  padding-block: 1.05rem;
+  border-top: 1px solid var(--lg-rule);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 200ms var(--lg-ease);
+}
+
+.lg-post-row:last-child {
+  border-bottom: 1px solid var(--lg-rule);
+}
+
+.lg-post-title {
+  font-family: var(--lg-display);
+  font-size: clamp(1.1875rem, 1.8vw, 1.55rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  font-weight: 580;
+  font-stretch: 98%;
+  color: var(--lg-ink);
+  margin: 0;
+  transition: font-weight 260ms var(--lg-ease), font-stretch 260ms var(--lg-ease), color 200ms var(--lg-ease);
+}
+
+.lg-post-row:hover .lg-post-title,
+.lg-post-row:focus-visible .lg-post-title {
+  font-weight: 760;
+  font-stretch: 106%;
+  color: var(--lg-accent-text);
+}
+
+/* Contact direct links */
+.lg-channel-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--lg-rule);
+  text-decoration: none;
+  color: var(--lg-ink);
+}
+
+.lg-channel-link:last-child {
+  border-bottom: 1px solid var(--lg-rule);
+}
+
+.lg-channel-label {
+  font-family: var(--lg-display);
+  font-size: clamp(1.375rem, 2.2vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 520;
+  font-stretch: 96%;
+  transition: font-weight 260ms var(--lg-ease), font-stretch 260ms var(--lg-ease), color 200ms var(--lg-ease);
+}
+
+.lg-channel-link:hover .lg-channel-label,
+.lg-channel-link:focus-visible .lg-channel-label {
+  font-weight: 780;
+  font-stretch: 112%;
+  color: var(--lg-accent-text);
+}
+
+/* Mobile 16px input floor so iOS Safari never zooms */
+.lg-newsletter-wrap input[type="email"] {
+  font-size: 1rem;
+}
+
+@media (min-width: 640px) {
+  .lg-newsletter-wrap input[type="email"] {
+    font-size: 0.875rem;
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION — Static motif, vertical snapped screens, zero pinning
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-motion-only,
+  .lg-snap-layer,
+  .lg-panoramic-corridor {
+    display: none !important;
+  }
+
+  .lg-hero {
+    height: auto !important;
+    min-height: calc(100svh - 3.5rem);
+  }
+
+  .lg-hero-line-rise,
+  .lg-fade-rise {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .lg-rail-edge-fill {
+    transform: scaleX(1) !important;
+    opacity: 0.35;
+  }
+
+  .lg-chapters-track {
+    height: auto !important;
+  }
+
+  .lg-chapters-viewport {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .lg-chapters-strip {
+    flex-direction: column !important;
+    width: 100% !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .lg-chapter-panel {
+    width: 100% !important;
+    height: auto !important;
+    min-height: calc(100svh - 3.5rem) !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--lg-rule) !important;
+    scroll-snap-align: start !important;
+    scroll-snap-stop: always !important;
+  }
+
+  .lg-home *,
+  .lg-home *::before,
+  .lg-home *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
