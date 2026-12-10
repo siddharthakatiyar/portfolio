@@ -1,0 +1,1085 @@
+/*
+ * Homepage round 2, "Chapter deck". Every rule hangs off .root, so no other route is touched.
+ *
+ * Palette: neutral proof-paper grey and ink, with one process-magenta accent (light), and the
+ * same on black (dark). The accent marks position only: chapter numerals, the current step,
+ * the rail, and the lit path in the ContextOS drawing.
+ *
+ * Motion: one loop (the ContextOS drawing, pausable, still under reduced motion) and the
+ * sideways chapters, which move only as far as the reader scrolls. Nothing else animates.
+ */
+
+.root {
+  --paper: #f2f2ef;
+  --paper-2: #e6e6e1;
+  --ink: #0e0e0e;
+  --ink-2: #38383b;
+  --graphite: #5c5c61;
+  --rule: rgb(14 14 14 / 0.13);
+  --rule-strong: rgb(14 14 14 / 0.3);
+  --accent: #cf006a;
+  --accent-soft: rgb(207 0 106 / 0.09);
+  --on-accent: #ffffff;
+  --node: #c3c3bd;
+
+  --display: var(--font-deck-display), ui-sans-serif, system-ui, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* one screen of the deck: the viewport under the 3.5rem sticky header */
+  --deck-v: calc(100svh - 3.5rem);
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --head-size: clamp(3rem, min(10vw, 15svh), 9.5rem);
+
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:global(.dark) .root {
+  --paper: #0a0a0a;
+  --paper-2: #161616;
+  --ink: #ededea;
+  --ink-2: #c6c6c1;
+  --graphite: #97979b;
+  --rule: rgb(237 237 234 / 0.12);
+  --rule-strong: rgb(237 237 234 / 0.28);
+  --accent: #ff4f9f;
+  --accent-soft: rgb(255 79 159 / 0.13);
+  --on-accent: #0a0a0a;
+  --node: #3b3b3b;
+}
+
+.root ::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.root a:focus-visible,
+.root button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- Type roles ---------- */
+
+.display {
+  font-family: var(--display);
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.link:hover {
+  text-decoration-color: var(--accent);
+}
+
+.small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--graphite);
+}
+
+/* ---------- A chapter: one snapped screen ---------- */
+
+.chapter {
+  position: relative;
+  min-height: var(--deck-v);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 4svh, 3rem);
+  padding: clamp(1.5rem, 5svh, 3.5rem) var(--gutter);
+  border-top: 1px solid var(--rule);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.chapter:first-of-type {
+  border-top: 0;
+}
+
+/* The chapter opener: a light, ultra-condensed numeral beside a heavy, expanded title. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: clamp(0.75rem, 1.6vw, 1.75rem);
+  row-gap: 0.25rem;
+  margin: 0;
+}
+
+.num {
+  font-family: var(--display);
+  font-size: var(--head-size);
+  /* hairline numerals only where they are big enough to read */
+  font-variation-settings: "wght" 420, "wdth" 62;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+@media (min-width: 1024px) {
+  .num {
+    font-variation-settings: "wght" 180, "wdth" 50;
+  }
+}
+
+.title {
+  font-family: var(--display);
+  font-size: var(--head-size);
+  font-variation-settings: "wght" 860, "wdth" 124;
+  line-height: 0.84;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.headAside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-bottom: 0.35rem;
+  font-size: 0.9375rem;
+}
+
+/* ---------- 01 Hello ---------- */
+
+.hero {
+  justify-content: space-between;
+}
+
+.heroLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+}
+
+.heroLabel .num {
+  font-size: clamp(3rem, min(7vw, 11svh), 6.5rem);
+}
+
+.heroLabelText {
+  font-family: var(--display);
+  font-size: 1.125rem;
+  font-variation-settings: "wght" 560, "wdth" 112;
+  color: var(--graphite);
+}
+
+.statement {
+  margin: 0;
+  max-width: 15.5ch;
+  font-family: var(--display);
+  font-size: clamp(2.5rem, min(7.4vw, 12.5svh), 8rem);
+  font-variation-settings: "wght" 760, "wdth" 96;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.heroFoot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: end;
+}
+
+.heroSub {
+  max-width: 40ch;
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.3125rem);
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.heroLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  font-size: 1rem;
+}
+
+.contents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.contents li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.contents a {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.contentsNum {
+  font-family: var(--display);
+  font-variation-settings: "wght" 500, "wdth" 75;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--accent);
+  min-width: 1.75rem;
+}
+
+.contentsTitle {
+  font-family: var(--display);
+  font-variation-settings: "wght" 640, "wdth" 112;
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  transition: font-variation-settings 220ms var(--ease);
+}
+
+.contents a:hover .contentsTitle,
+.contents a:focus-visible .contentsTitle {
+  font-variation-settings: "wght" 860, "wdth" 124;
+}
+
+@media (min-width: 1024px) {
+  .heroFoot {
+    grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.65fr);
+    gap: 4rem;
+  }
+}
+
+/* ---------- Pinned sequences (Work, Writing) ----------
+ * Default (phones, tablets, reduced motion, short windows): a plain stack of snapped screens.
+ * Pinned (wide, tall enough, motion allowed): the section is N screens tall, one snap marker per
+ * screen; the stage sticks under the header and the strip moves one card per snapped screen.
+ */
+
+.pin {
+  position: relative;
+  border-top: 1px solid var(--rule);
+}
+
+.pinMark {
+  display: none;
+}
+
+.pinStage {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 3.5svh, 2.5rem);
+  padding: clamp(1.5rem, 5svh, 3.5rem) var(--gutter) 0;
+  scroll-snap-align: start;
+}
+
+.steps {
+  display: none;
+}
+
+.pinWindow {
+  overflow: clip;
+}
+
+.strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.card {
+  position: relative;
+  min-height: var(--deck-v);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  padding-block: 2.5rem;
+  border-top: 1px solid var(--rule);
+  scroll-snap-align: start;
+}
+
+.card:first-child {
+  min-height: calc(var(--deck-v) - var(--head-size) - 6rem);
+  justify-content: flex-start;
+  border-top: 0;
+  scroll-snap-align: none;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--graphite);
+  font-variant-numeric: tabular-nums;
+}
+
+.cardIndex {
+  font-family: var(--display);
+  font-variation-settings: "wght" 600, "wdth" 80;
+  color: var(--accent);
+}
+
+.company {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.5rem, min(5.2vw, 9svh), 5rem);
+  font-variation-settings: "wght" 820, "wdth" 116;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+
+.company a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.company a:hover {
+  color: var(--accent);
+}
+
+.role {
+  margin: -0.5rem 0 0;
+  font-size: 1.125rem;
+  color: var(--ink-2);
+}
+
+.bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.875rem 2.5rem;
+  max-width: 72rem;
+}
+
+.bullets li {
+  position: relative;
+  padding-left: 1.125rem;
+  max-width: 62ch;
+  font-size: 0.9875rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+@media (min-width: 900px) {
+  .bulletsWide {
+    display: block;
+    columns: 2;
+    column-gap: 2.5rem;
+  }
+
+  .bulletsWide li {
+    break-inside: avoid;
+    margin-bottom: 0.875rem;
+  }
+}
+
+.stack {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--graphite);
+}
+
+.postTitle {
+  margin: 0;
+  max-width: 20ch;
+  font-family: var(--display);
+  font-size: clamp(2rem, min(4.2vw, 8svh), 4.25rem);
+  font-variation-settings: "wght" 720, "wdth" 100;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.postTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* the whole card opens the post */
+.postTitle a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card:hover .postTitle,
+.card:focus-within .postTitle {
+  color: var(--accent);
+}
+
+.postDesc {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .pin {
+    height: calc(var(--n) * var(--deck-v));
+  }
+
+  .pinMark {
+    display: block;
+    position: absolute;
+    left: 0;
+    width: 1px;
+    top: calc(var(--i) * var(--deck-v));
+    height: var(--deck-v);
+    pointer-events: none;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .pinStage {
+    position: sticky;
+    top: 3.5rem;
+    height: var(--deck-v);
+    padding-bottom: clamp(1.5rem, 5svh, 3.5rem);
+    overflow: clip;
+    scroll-snap-align: none;
+  }
+
+  .steps {
+    display: flex;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .steps li {
+    flex: 0 1 13rem;
+    min-width: 0;
+  }
+
+  .steps a {
+    display: block;
+    padding: 0.625rem 1rem 0 0;
+    border-top: 2px solid var(--rule);
+    font-size: 0.875rem;
+    color: var(--graphite);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 200ms var(--ease), border-color 200ms var(--ease);
+  }
+
+  .steps a:hover {
+    color: var(--ink);
+  }
+
+  .steps a[aria-current="step"] {
+    border-top-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .pinWindow {
+    flex: 1;
+    min-height: 0;
+    margin-right: calc(-1 * var(--gutter));
+  }
+
+  .strip {
+    --gap: clamp(2rem, 4vw, 4.5rem);
+    flex-direction: row;
+    gap: var(--gap);
+    height: 100%;
+    transform: translate3d(calc(var(--p, 0) * -1 * (var(--card-w) + var(--gap))), 0, 0);
+    will-change: transform;
+  }
+
+  .card,
+  .card:first-child {
+    flex: 0 0 var(--card-w);
+    min-height: 0;
+    height: 100%;
+    justify-content: flex-start;
+    padding: 0.25rem 0 0 clamp(1.25rem, 2.2vw, 2.25rem);
+    border-top: 0;
+    border-left: 1px solid var(--rule-strong);
+    scroll-snap-align: none;
+    /* cards away from the current step recede; distance is |p - i| */
+    opacity: calc(1 - min(0.62, max(var(--p, 0) - var(--i), var(--i) - var(--p, 0)) * 0.62));
+  }
+
+  .workStrip {
+    --card-w: min(66vw, 60rem);
+  }
+
+  .writingStrip {
+    --card-w: min(52vw, 46rem);
+  }
+
+  .writingStrip .card {
+    justify-content: flex-end;
+    padding-bottom: 0.5rem;
+  }
+}
+
+/* ---------- 03 Open source ---------- */
+
+.oss {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+  flex: 1;
+}
+
+@media (min-width: 1024px) {
+  .oss {
+    grid-template-columns: minmax(18rem, 0.72fr) minmax(0, 1.28fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+  }
+}
+
+.ossName {
+  margin: 0 0 0.5rem;
+  font-family: var(--display);
+  font-size: clamp(2.25rem, min(4vw, 7.5svh), 3.75rem);
+  font-variation-settings: "wght" 800, "wdth" 112;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.ossTagline {
+  margin: 0 0 1.25rem;
+  font-size: 1.125rem;
+  color: var(--ink-2);
+}
+
+.ossSummary {
+  margin: 0 0 1.5rem;
+  max-width: 46ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.ossLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.ossStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--graphite);
+  font-variant-numeric: tabular-nums;
+}
+
+.ossAlso {
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  color: var(--graphite);
+}
+
+/* ---------- The ContextOS drawing (from option D, redrawn in the deck's palette) ---------- */
+
+.frame {
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+}
+
+:global(.dark) .frame {
+  background: #0f0f0f;
+}
+
+.frameBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.8125rem;
+  color: var(--graphite);
+}
+
+.pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  margin: -0.375rem -0.5rem;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  font: inherit;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.pause:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(var(--deck-v) - var(--head-size) - 15rem);
+}
+
+.graph text {
+  font-family: inherit;
+  fill: var(--graphite);
+}
+
+.edge {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  fill: none;
+  transition: opacity 300ms var(--ease);
+}
+
+.node {
+  fill: var(--node);
+  transition: fill 300ms var(--ease), opacity 300ms var(--ease);
+}
+
+.box {
+  fill: var(--paper-2);
+  stroke: var(--rule-strong);
+}
+
+.lit {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 600ms var(--ease);
+}
+
+.hitNode,
+.expandNode {
+  transition: fill 300ms var(--ease), stroke 300ms var(--ease);
+}
+
+.expandNode {
+  stroke: transparent;
+  stroke-width: 1.75;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.6);
+  transition: opacity 400ms var(--ease), transform 600ms var(--ease);
+}
+
+.row {
+  fill: var(--rule-strong);
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0.35);
+  transition: transform 450ms var(--ease), opacity 300ms var(--ease), fill 300ms var(--ease);
+}
+
+.stubRow {
+  opacity: 0.25;
+  transition: opacity 300ms var(--ease);
+}
+
+.budgetTrack {
+  fill: var(--rule-strong);
+}
+
+.budget {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 900ms var(--ease);
+}
+
+.stage:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .queryEdge {
+  stroke-dashoffset: 0;
+}
+
+.stage:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .hitEdge {
+  stroke-dashoffset: 0;
+}
+
+.stage:is([data-step="2"], [data-step="3"], [data-step="4"]) .hitNode {
+  fill: var(--accent);
+}
+
+.stage:is([data-step="2"], [data-step="3"], [data-step="4"]) .ring {
+  opacity: 0.7;
+  transform: scale(1);
+}
+
+.stage:is([data-step="3"], [data-step="4"]) .expandEdge {
+  stroke-dashoffset: 0;
+}
+
+.stage:is([data-step="3"], [data-step="4"]) .expandNode {
+  fill: var(--paper);
+  stroke: var(--accent);
+}
+
+.stage[data-step="4"] .sendEdge {
+  stroke-dashoffset: 0;
+}
+
+.stage[data-step="4"] .row {
+  opacity: 1;
+  transform: scaleX(1);
+  fill: var(--ink-2);
+}
+
+.stage[data-step="4"] .stubRow {
+  opacity: 1;
+}
+
+.stage[data-step="4"] .budget {
+  transform: scaleX(0.62);
+}
+
+.stage[data-step="-1"] .node,
+.stage[data-step="-1"] .edge {
+  opacity: 0.5;
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.legend li {
+  position: relative;
+  padding: 0.75rem 0.875rem;
+  border-left: 1px solid var(--rule);
+  color: var(--graphite);
+  transition: color 300ms var(--ease);
+}
+
+.legend li:first-child {
+  border-left: 0;
+}
+
+.legend li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 400ms var(--ease);
+}
+
+.legendName {
+  display: block;
+  margin-bottom: 0.125rem;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-variation-settings: "wght" 680, "wdth" 108;
+  color: var(--ink);
+}
+
+.legendNum {
+  font-variation-settings: "wght" 600, "wdth" 80;
+  color: var(--accent);
+  margin-right: 0.375rem;
+}
+
+.stage[data-step="1"] .legend li:nth-child(1),
+.stage[data-step="2"] .legend li:nth-child(2),
+.stage[data-step="3"] .legend li:nth-child(3),
+.stage[data-step="4"] .legend li:nth-child(4) {
+  color: var(--ink-2);
+}
+
+.stage[data-step="1"] .legend li:nth-child(1)::before,
+.stage[data-step="2"] .legend li:nth-child(2)::before,
+.stage[data-step="3"] .legend li:nth-child(3)::before,
+.stage[data-step="4"] .legend li:nth-child(4)::before {
+  transform: scaleX(1);
+}
+
+@media (max-width: 560px) {
+  .legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .legend li:nth-child(3) {
+    border-left: 0;
+  }
+
+  .legend li:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+}
+
+/* ---------- 05 Contact ---------- */
+
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
+  flex: 1;
+  align-content: center;
+}
+
+@media (min-width: 1024px) {
+  .contact {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(3rem, 6vw, 6rem);
+    align-items: center;
+  }
+}
+
+.contactLead {
+  margin: 0 0 0.75rem;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-variation-settings: "wght" 720, "wdth" 104;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.contactText {
+  margin: 0 0 1.5rem;
+  max-width: 44ch;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.newsletter input[type="email"] {
+  font-size: 1rem;
+}
+
+.channels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.channels li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.channels a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.channelLabel {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, min(3vw, 5.5svh), 2.75rem);
+  font-variation-settings: "wght" 560, "wdth" 104;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  transition: font-variation-settings 260ms var(--ease), color 200ms var(--ease);
+}
+
+.channels a:hover .channelLabel,
+.channels a:focus-visible .channelLabel {
+  font-variation-settings: "wght" 860, "wdth" 124;
+  color: var(--accent);
+}
+
+.channelMeta {
+  font-size: 0.875rem;
+  color: var(--graphite);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Where script steps the deck one screen per gesture, CSS snapping stands down. */
+:global(html[data-deck-stepper="on"]) {
+  scroll-snap-type: none !important;
+}
+
+/* ---------- The chapter rail ---------- */
+
+.rail {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .rail {
+    position: fixed;
+    right: 0.75rem;
+    top: 50%;
+    z-index: 30;
+    display: block;
+    transform: translateY(-50%);
+    transition: opacity 200ms var(--ease), visibility 200ms;
+  }
+
+  .rail[data-hidden="true"] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .rail ol {
+    list-style: none;
+    margin: 0;
+    padding: 0.375rem 0;
+    display: flex;
+    flex-direction: column;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--rule);
+  }
+
+  .rail a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    min-height: 2.5rem;
+    padding: 0 0.625rem;
+    color: var(--graphite);
+    text-decoration: none;
+  }
+
+  .railNum {
+    font-family: var(--display);
+    font-size: 0.9375rem;
+    font-variation-settings: "wght" 500, "wdth" 80;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition: color 150ms var(--ease), font-variation-settings 200ms var(--ease);
+  }
+
+  /* label floats to the left on hover and focus, so the rail stays narrow */
+  .railLabel {
+    position: absolute;
+    right: calc(100% + 0.5rem);
+    top: 50%;
+    padding: 0.25rem 0.5rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(4px, -50%);
+    pointer-events: none;
+    transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+  }
+
+  .rail a:hover .railLabel,
+  .rail a:focus-visible .railLabel {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  .rail a:hover .railNum {
+    color: var(--ink);
+  }
+
+  .rail a[aria-current="true"] .railNum {
+    color: var(--accent);
+    font-variation-settings: "wght" 800, "wdth" 80;
+  }
+
+  /* progress through the current chapter: a hairline that fills as its cards advance */
+  .railBar {
+    position: absolute;
+    left: 0;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--rule);
+    opacity: 0;
+  }
+
+  .railBar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: top;
+    transform: scaleY(var(--sub, 1));
+  }
+
+  .rail a[aria-current="true"] .railBar {
+    opacity: 1;
+  }
+}
+
+/* ---------- Reduced motion: everything rests on its finished frame ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    transition-duration: 0ms !important;
+    animation: none !important;
+  }
+}
