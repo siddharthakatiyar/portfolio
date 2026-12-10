@@ -1,155 +1,129 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { BlogCard } from "@/components/blog-card";
-import { ScrollFade } from "@/components/scroll-fade";
-import { ScrollIndicator } from "@/components/scroll-indicator";
-import { CinematicHero } from "@/components/cinematic-hero";
-import { FocusAreas } from "@/components/focus-areas";
 import { JsonLd } from "@/components/json-ld";
-import { Newsletter } from "@/components/newsletter";
-import { ProjectCard } from "@/components/project-card";
+import { BlueprintHero } from "@/components/home-blueprint/hero";
+import { ExperiencePipeline } from "@/components/home-blueprint/experience";
+import { IoPorts } from "@/components/home-blueprint/io";
+import { OverviewDiagram, OverviewList, type OverviewNode } from "@/components/home-blueprint/overview";
+import { bpDisplay, bpMono } from "@/components/home-blueprint/primitives";
+import { ProjectStore } from "@/components/home-blueprint/projects";
+import { BillOfMaterials, Readouts } from "@/components/home-blueprint/readouts";
+import { WritingLog } from "@/components/home-blueprint/writing";
+import "@/components/home-blueprint/blueprint.css";
 import { getListedPosts } from "@/lib/blog";
 import { getProjectStats } from "@/lib/integrations";
 import { siteGraph } from "@/lib/jsonld";
-import { getFeaturedProjects, now, profile } from "@/content";
+import { experience, getFeaturedProjects, now, profile, projects, topics } from "@/content";
 
 export default async function Home() {
-  const latestPosts = getListedPosts().slice(0, 3);
-  const featured = getFeaturedProjects();
-  const featuredWithStats = await Promise.all(
-    featured.map(async (project) => ({ project, stats: await getProjectStats(project) }))
-  );
+  const posts = getListedPosts();
+  const latestPosts = posts.slice(0, 3);
+  const primary = getFeaturedProjects()[0] ?? projects[0];
+  const others = projects.filter((p) => p.slug !== primary.slug);
+  const stats = primary.githubRepo ? await getProjectStats(primary) : null;
   const nowItems = [...now.items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 
+  const current = experience[0];
+  const firstJob = experience[experience.length - 1];
+  const ratings = profile.honors.filter((h) => /rating/i.test(h.description));
+
+  const nodes: Record<OverviewNode["key"], OverviewNode> = {
+    experience: {
+      key: "experience",
+      address: "svc/experience",
+      title: "Experience",
+      meta: `${experience.length} stages · since ${firstJob.period.split("–")[0].trim().split(" ").pop()}`,
+      detail: `live: ${current.company}, ${current.period.split("–")[0].trim()} →`,
+    },
+    projects: {
+      key: "projects",
+      address: "store/projects",
+      title: "Projects",
+      meta: `${projects.length} repos · ${primary.name}`,
+      detail: primary.tagline.toLowerCase(),
+    },
+    writing: {
+      key: "writing",
+      address: "log/writing",
+      title: "Writing",
+      meta: `${posts.length} entries · ${topics.length} topics`,
+      detail: latestPosts[0] ? `head: ${truncate(latestPosts[0].meta.title, 40)}` : "no entries yet",
+    },
+    readouts: {
+      key: "readouts",
+      address: "metrics/honors",
+      title: "Readouts",
+      meta: `${profile.honors.length} gauges`,
+      detail: ratings.map((h) => h.title.split(" ")[0]).join(" · "),
+    },
+    stack: {
+      key: "stack",
+      address: "deps/stack",
+      title: "Stack",
+      meta: profile.skills.languages.slice(0, 3).join(" · "),
+      detail: profile.skills.infrastructure.slice(0, 3).join(" · "),
+    },
+    io: {
+      key: "io",
+      address: "io/contact",
+      title: "I/O",
+      meta: "newsletter · email · rss",
+      detail: "subscribe, or open a port",
+    },
+  };
+
   return (
-    <div data-scroll-snap>
+    <div data-blueprint className={`bp ${bpDisplay.variable} ${bpMono.variable}`}>
       <JsonLd data={siteGraph()} />
 
-      {/* Hero */}
-      <CinematicHero />
+      <div className="container mx-auto max-w-screen-xl px-4 md:px-8 pb-24">
+        <BlueprintHero />
 
-      {/* Focus areas + open source */}
-      <ScrollFade className="min-h-[calc(100svh-3.5rem)] snap-start snap-always relative flex flex-col">
-        <div className="container mx-auto max-w-screen-2xl px-4 md:px-8 pt-16 pb-28 flex-grow flex flex-col gap-16">
-          <section aria-labelledby="focus-heading">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-              <h2 id="focus-heading" className="text-3xl font-bold tracking-tight">
-                What I work on
-              </h2>
-              <Link href="/topics" className="text-primary font-medium hover:underline">
-                All topics &rarr;
-              </Link>
-            </div>
-            <p className="text-muted-foreground max-w-3xl mb-8 leading-relaxed">{profile.bio[0]}</p>
-            <FocusAreas />
-          </section>
-
-          <section aria-labelledby="oss-heading">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-8">
-              <h2 id="oss-heading" className="text-3xl font-bold tracking-tight">
-                Open source
-              </h2>
-              <Link href="/projects" className="text-primary font-medium hover:underline">
-                All projects &rarr;
-              </Link>
-            </div>
-            <div className="grid grid-cols-1 gap-6">
-              {featuredWithStats.map(({ project, stats }) => (
-                <ProjectCard key={project.slug} project={project} stats={stats} highlight />
-              ))}
-            </div>
-          </section>
-        </div>
-        <ScrollIndicator />
-      </ScrollFade>
-
-      {/* Latest writing (+ now, when there is something current) */}
-      <ScrollFade className="min-h-[calc(100svh-3.5rem)] snap-start snap-always relative">
-        <section
-          aria-labelledby="writing-heading"
-          className="container mx-auto max-w-screen-2xl px-4 md:px-8 pt-16 pb-24 h-full flex flex-col justify-center"
-        >
-          <div className="flex justify-between items-baseline mb-10">
-            <h2 id="writing-heading" className="text-3xl font-bold tracking-tight">
-              Latest writing
-            </h2>
-            <Link href="/blog" className="text-primary font-medium hover:underline">
-              View all posts &rarr;
-            </Link>
+        {/* Sheet 00 continued: the general-arrangement drawing, which doubles as the page index. */}
+        <nav aria-label="Sections on this page" className="mt-14 md:mt-20">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <p className="bp-label">Fig. 0 · system overview</p>
+            <p className="bp-label hidden lg:block">Hover or tab through a service to inspect it</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {latestPosts.map((post) => (
-              <BlogCard
-                key={post.slug}
-                title={post.meta.title}
-                description={post.meta.description}
-                pubDate={post.meta.pubDate}
-                slug={post.slug}
-                tags={post.meta.tags}
-                readingTime={post.meta.readingTime}
-                coverImage={post.meta.coverImage}
-              />
-            ))}
+          <div className="hidden lg:block">
+            <OverviewDiagram core={{ name: profile.name, role: profile.title, employer: current.company }} nodes={nodes} />
           </div>
+          <div className="lg:hidden">
+            <OverviewList nodes={nodes} />
+          </div>
+        </nav>
 
-          {nowItems.length > 0 && (
-            <div className="mt-16">
-              <h2 className="text-2xl font-bold tracking-tight mb-6">Now</h2>
-              <ul className="space-y-3">
+        <div className="bp-spine mt-20 space-y-24 md:space-y-32">
+          <ExperiencePipeline />
+          <ProjectStore primary={primary} stats={stats} others={others} />
+          <WritingLog posts={latestPosts} total={posts.length} topics={topics} />
+
+          {nowItems.length > 0 ? (
+            <section aria-labelledby="now-heading" className="relative pl-9 md:pl-12">
+              <span className="bp-port" aria-hidden="true" />
+              <h2 id="now-heading" className="bp-display text-2xl font-semibold">
+                Now
+              </h2>
+              <ul className="mt-4 space-y-2">
                 {nowItems.map((item) => (
-                  <li key={`${item.date}-${item.text}`} className="flex gap-4 text-muted-foreground">
-                    <time className="font-mono text-sm shrink-0 pt-0.5" dateTime={item.date}>
+                  <li key={`${item.date}-${item.text}`} className="flex gap-4 text-(--bp-ink-2)">
+                    <time className="bp-mono shrink-0 pt-0.5 text-sm" dateTime={item.date}>
                       {item.date}
                     </time>
                     <span>{item.text}</span>
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
-        </section>
-        <ScrollIndicator />
-      </ScrollFade>
+            </section>
+          ) : null}
 
-      {/* Newsletter first, contact second */}
-      <ScrollFade className="min-h-[calc(100svh-3.5rem)] snap-start snap-always flex flex-col items-center justify-center text-center px-4 relative">
-        <section id="newsletter" aria-labelledby="newsletter-heading" className="container mx-auto max-w-4xl py-24 scroll-mt-24">
-          <div className="relative group">
-            <div className="absolute -inset-1 bg-linear-to-r from-primary to-primary-foreground opacity-25 blur-3xl group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
-            <div className="relative bg-card/50 backdrop-blur-xl border border-border/50 rounded-3xl p-8 md:p-16 shadow-2xl">
-              <h2 id="newsletter-heading" className="text-3xl md:text-5xl font-bold tracking-tight mb-6">
-                New posts, by email.
-              </h2>
-              <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-                Notes on backend systems, infrastructure and the tooling behind AI coding agents. No spam, ever.
-              </p>
-              <div className="flex justify-center mb-8">
-                <Newsletter source="home" />
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Or just say hi:{" "}
-                <Button
-                  render={<Link href={`mailto:${profile.email}`} />}
-                  variant="link"
-                  nativeButton={false}
-                  className="px-1 h-auto"
-                >
-                  email
-                </Button>
-                <span aria-hidden="true">·</span>
-                <Button
-                  render={<Link href={profile.social.x} target="_blank" rel="noopener noreferrer" />}
-                  variant="link"
-                  nativeButton={false}
-                  className="px-1 h-auto"
-                >
-                  X
-                </Button>
-              </p>
-            </div>
-          </div>
-        </section>
-      </ScrollFade>
+          <Readouts />
+          <BillOfMaterials />
+          <IoPorts />
+        </div>
+      </div>
     </div>
   );
+}
+
+function truncate(text: string, max: number) {
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }

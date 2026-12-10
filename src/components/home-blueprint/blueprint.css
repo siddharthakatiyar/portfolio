@@ -1,0 +1,475 @@
+/*
+ * Homepage option E: architecture blueprint.
+ * Every rule is scoped to [data-blueprint] (or to a page that contains it), so
+ * the sheet stays harmless if this stylesheet lingers after client navigation.
+ *
+ * Light: drafting-blue ink on warm drawing paper, one red-pencil accent.
+ * Dark: cyanotype — chalk lines on Prussian blue, the red pencil softened.
+ */
+
+:root:has([data-blueprint]) {
+  --bp-paper: #f4f2ea;
+  --bp-paper-raised: #fbfaf5;
+  --bp-ink: #15365c;
+  --bp-ink-2: #34557c;
+  --bp-ink-3: #4f6c8f;
+  --bp-line: rgb(21 54 92 / 0.34);
+  --bp-line-soft: rgb(21 54 92 / 0.18);
+  --bp-grid: rgb(21 54 92 / 0.055);
+  --bp-grid-major: rgb(21 54 92 / 0.1);
+  --bp-wash: rgb(21 54 92 / 0.035);
+  --bp-redline: #b8321c;
+  --bp-redline-wash: rgb(184 50 28 / 0.08);
+
+  /* Re-skin the shared header and footer while the sheet is on screen. */
+  --background: var(--bp-paper);
+  --foreground: var(--bp-ink);
+  --card: var(--bp-paper-raised);
+  --card-foreground: var(--bp-ink);
+  --popover: var(--bp-paper-raised);
+  --popover-foreground: var(--bp-ink);
+  --primary: var(--bp-ink);
+  --primary-foreground: var(--bp-paper);
+  --muted: rgb(21 54 92 / 0.06);
+  --muted-foreground: var(--bp-ink-3);
+  --accent: rgb(21 54 92 / 0.07);
+  --accent-foreground: var(--bp-ink);
+  --secondary: rgb(21 54 92 / 0.07);
+  --secondary-foreground: var(--bp-ink);
+  --border: rgb(21 54 92 / 0.2);
+  --input: rgb(21 54 92 / 0.28);
+  --ring: var(--bp-redline);
+}
+
+:root.dark:has([data-blueprint]) {
+  --bp-paper: #0b2846;
+  --bp-paper-raised: #0f3053;
+  --bp-ink: #eaf2fb;
+  --bp-ink-2: #c3d6ea;
+  --bp-ink-3: #9db7d4;
+  --bp-line: rgb(234 242 251 / 0.42);
+  --bp-line-soft: rgb(234 242 251 / 0.2);
+  --bp-grid: rgb(234 242 251 / 0.05);
+  --bp-grid-major: rgb(234 242 251 / 0.1);
+  --bp-wash: rgb(234 242 251 / 0.035);
+  --bp-redline: #ff9b7e;
+  --bp-redline-wash: rgb(255 155 126 / 0.1);
+
+  --muted: rgb(234 242 251 / 0.07);
+  --accent: rgb(234 242 251 / 0.08);
+  --secondary: rgb(234 242 251 / 0.08);
+  --border: rgb(234 242 251 / 0.16);
+  --input: rgb(234 242 251 / 0.26);
+}
+
+/* Particles belong to the old hero; on drawing paper they read as dust. */
+:root:has([data-blueprint]) body > canvas {
+  display: none;
+}
+
+.bp {
+  color: var(--bp-ink);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--bp-paper);
+  background-image:
+    linear-gradient(var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bp-display {
+  font-family: var(--font-bp-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+.bp-mono {
+  font-family: var(--font-bp-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Annotation label: the small uppercase lettering on a drawing. */
+.bp-label {
+  font-family: var(--font-bp-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bp-ink-3);
+}
+
+.bp h1,
+.bp h2,
+.bp h3 {
+  text-wrap: balance;
+}
+
+.bp p {
+  text-wrap: pretty;
+}
+
+.bp a:focus-visible,
+.bp summary:focus-visible {
+  outline: 2px solid var(--bp-redline);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Inline link with an ink underline that turns red-pencil on hover. */
+.bp-link {
+  color: var(--bp-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--bp-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms cubic-bezier(0.23, 1, 0.32, 1), color 150ms;
+}
+
+.bp-link:hover {
+  color: var(--bp-redline);
+  text-decoration-color: currentColor;
+}
+
+/* A labelled box on the drawing. */
+.bp-box {
+  position: relative;
+  border: 1px solid var(--bp-line);
+  background: var(--bp-paper-raised);
+}
+
+.bp-box--hidden {
+  border-style: dashed;
+  background: transparent;
+}
+
+.bp-box--current {
+  border-color: var(--bp-redline);
+  box-shadow: inset 3px 0 0 var(--bp-redline);
+}
+
+/* Crop marks at the corners of a frame. */
+.bp-crop::before,
+.bp-crop::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--bp-ink);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.bp-crop::before {
+  top: -5px;
+  left: -5px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.bp-crop::after {
+  right: -5px;
+  bottom: -5px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+/* The spine: a vertical bus every service hangs off. */
+.bp-spine {
+  position: relative;
+}
+
+.bp-spine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 7px;
+  border-left: 1px dashed var(--bp-line);
+}
+
+.bp-port {
+  position: absolute;
+  left: 2px;
+  top: 0.35rem;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--bp-ink);
+  background: var(--bp-paper);
+  border-radius: 999px;
+}
+
+.bp-port::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 14px;
+  border-top: 1px solid var(--bp-ink);
+}
+
+.bp-service:target .bp-port,
+.bp-port--live {
+  border-color: var(--bp-redline);
+  background: var(--bp-redline);
+}
+
+/* Item balloon: the circled number that ties a note to a part. */
+.bp-balloon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--bp-ink);
+  border-radius: 999px;
+  font-family: var(--font-bp-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--bp-ink);
+  background: var(--bp-paper-raised);
+}
+
+/* Dimension line: |<—— label ——>| */
+.bp-dim {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--bp-ink-2);
+}
+
+.bp-dim__tick {
+  width: 1px;
+  height: 14px;
+  background: var(--bp-ink-2);
+}
+
+.bp-dim__rule {
+  position: relative;
+  height: 1px;
+  background: var(--bp-ink-2);
+}
+
+.bp-dim__rule--start::before,
+.bp-dim__rule--end::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.bp-dim__rule--start::before {
+  left: 0;
+  border-right: 8px solid var(--bp-ink-2);
+}
+
+.bp-dim__rule--end::after {
+  right: 0;
+  border-left: 8px solid var(--bp-ink-2);
+}
+
+/* Flow arrows between pipeline stages. */
+.bp-flow {
+  display: grid;
+  place-items: center;
+  color: var(--bp-ink-2);
+}
+
+/* Title block (bottom-right corner of every engineering drawing). */
+.bp-titleblock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1.5px solid var(--bp-ink);
+  background: var(--bp-paper-raised);
+}
+
+.bp-titleblock > div {
+  padding: 0.5rem 0.75rem 0.625rem;
+  border-right: 1px solid var(--bp-line);
+  border-bottom: 1px solid var(--bp-line);
+  min-width: 0;
+}
+
+.bp-titleblock > div:nth-child(2n) {
+  border-right: 0;
+}
+
+.bp-titleblock > .bp-titleblock__wide {
+  grid-column: 1 / -1;
+  border-right: 0;
+}
+
+.bp-titleblock > div:last-child,
+.bp-titleblock > div:nth-last-child(2):not(.bp-titleblock__wide) {
+  border-bottom: 0;
+}
+
+/* Disclosure on a stage: native <details>, drawn as a leader + note. */
+.bp-details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.bp-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bp-details > summary .bp-caret {
+  display: inline-block;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.bp-details[open] > summary .bp-caret {
+  transform: rotate(90deg);
+}
+
+/* ---------- Overview diagram (desktop SVG) ---------- */
+
+.bp-diagram text {
+  fill: var(--bp-ink);
+}
+
+.bp-diagram .bp-d-label {
+  font-family: var(--font-bp-mono), ui-monospace, monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  fill: var(--bp-ink-3);
+}
+
+.bp-diagram .bp-d-title {
+  font-family: var(--font-bp-display), ui-sans-serif, sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.bp-diagram .bp-d-meta {
+  font-family: var(--font-bp-mono), ui-monospace, monospace;
+  font-size: 14px;
+  fill: var(--bp-ink-2);
+}
+
+.bp-diagram .bp-d-edge-label {
+  font-family: var(--font-bp-mono), ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  fill: var(--bp-ink-3);
+}
+
+.bp-diagram .bp-d-box {
+  fill: var(--bp-paper-raised);
+  stroke: var(--bp-line);
+  stroke-width: 1.25;
+  transition: stroke 150ms, fill 150ms;
+}
+
+.bp-diagram .bp-d-core {
+  fill: var(--bp-paper-raised);
+  stroke: var(--bp-ink);
+  stroke-width: 2;
+}
+
+.bp-diagram .bp-d-edge {
+  fill: none;
+  stroke: var(--bp-line);
+  stroke-width: 1.25;
+  transition: stroke 150ms;
+}
+
+.bp-diagram .bp-d-arrow {
+  fill: var(--bp-line);
+}
+
+.bp-diagram .bp-d-portdot {
+  fill: var(--bp-paper);
+  stroke: var(--bp-ink);
+  stroke-width: 1.5;
+}
+
+.bp-diagram .bp-d-detail {
+  font-family: var(--font-bp-mono), ui-monospace, monospace;
+  font-size: 14px;
+  fill: var(--bp-redline);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 180ms cubic-bezier(0.23, 1, 0.32, 1), transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.bp-diagram .bp-d-leader {
+  stroke: var(--bp-redline);
+  stroke-width: 1;
+  opacity: 0;
+  transition: opacity 180ms;
+}
+
+.bp-diagram a {
+  outline: none;
+}
+
+.bp-diagram a:hover .bp-d-box,
+.bp-diagram a:focus-visible .bp-d-box {
+  stroke: var(--bp-redline);
+  stroke-width: 1.75;
+}
+
+.bp-diagram a:focus-visible .bp-d-box {
+  stroke-width: 2.5;
+}
+
+.bp-diagram a:hover .bp-d-detail,
+.bp-diagram a:focus-visible .bp-d-detail,
+.bp-diagram a:hover .bp-d-leader,
+.bp-diagram a:focus-visible .bp-d-leader {
+  opacity: 1;
+  transform: none;
+}
+
+/* Light the edge that feeds the hovered service. */
+.bp-diagram:has(#bp-n-experience:is(:hover, :focus-visible)) .bp-e-experience,
+.bp-diagram:has(#bp-n-projects:is(:hover, :focus-visible)) .bp-e-projects,
+.bp-diagram:has(#bp-n-writing:is(:hover, :focus-visible)) .bp-e-writing,
+.bp-diagram:has(#bp-n-readouts:is(:hover, :focus-visible)) .bp-e-readouts,
+.bp-diagram:has(#bp-n-stack:is(:hover, :focus-visible)) .bp-e-stack,
+.bp-diagram:has(#bp-n-io:is(:hover, :focus-visible)) .bp-e-io {
+  stroke: var(--bp-redline);
+  stroke-width: 1.75;
+  stroke-dasharray: 6 5;
+  animation: bp-flow 700ms linear infinite;
+}
+
+.bp-diagram:has(#bp-n-experience:is(:hover, :focus-visible)) .bp-a-experience,
+.bp-diagram:has(#bp-n-projects:is(:hover, :focus-visible)) .bp-a-projects,
+.bp-diagram:has(#bp-n-writing:is(:hover, :focus-visible)) .bp-a-writing,
+.bp-diagram:has(#bp-n-readouts:is(:hover, :focus-visible)) .bp-a-readouts,
+.bp-diagram:has(#bp-n-stack:is(:hover, :focus-visible)) .bp-a-stack,
+.bp-diagram:has(#bp-n-io:is(:hover, :focus-visible)) .bp-a-io {
+  fill: var(--bp-redline);
+}
+
+@keyframes bp-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+/* Touch screens wide enough for the diagram cannot hover: show every note. */
+@media (hover: none) {
+  .bp-diagram .bp-d-detail,
+  .bp-diagram .bp-d-leader {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-diagram *,
+  .bp * {
+    animation: none !important;
+    transition-property: color, background-color, border-color, stroke, fill, opacity !important;
+  }
+
+  .bp-diagram .bp-d-detail {
+    transform: none;
+  }
+}
