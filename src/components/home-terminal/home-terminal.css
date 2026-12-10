@@ -1,0 +1,929 @@
+/*
+ * Homepage "session" styles. Everything is scoped under .ht so no other page
+ * is affected. Two themes: paper (light) and night ink (dark), each with a
+ * small ANSI-style palette used for meaning, never for decoration:
+ *   blue    prompt and commands      green   active / success
+ *   amber   dates and refs           magenta HEAD and highlights
+ *   cyan    links                    red     errors
+ */
+
+.ht {
+  --ht-bg: #f3f5f8;
+  --ht-raise: #ffffff;
+  --ht-fg: #19202e;
+  --ht-dim: #576074;
+  --ht-faint: #8a93a6;
+  --ht-rule: #d6dbe4;
+  --ht-blue: #1f4fbf;
+  --ht-green: #26703a;
+  --ht-amber: #8d5208;
+  --ht-magenta: #82329f;
+  --ht-cyan: #0a6670;
+  --ht-red: #b0243a;
+  --ht-sel: rgb(31 79 191 / 0.16);
+  --ht-shadow: 0 -1px 0 var(--ht-rule), 0 -12px 32px -18px rgb(25 32 46 / 0.25);
+
+  /* Re-point the shared shadcn tokens so reused components (the newsletter form) match. */
+  --background: var(--ht-raise);
+  --foreground: var(--ht-fg);
+  --primary: var(--ht-blue);
+  --primary-foreground: #ffffff;
+  --muted-foreground: var(--ht-dim);
+  --border: var(--ht-rule);
+  --input: var(--ht-rule);
+  --ring: var(--ht-blue);
+  --destructive: var(--ht-red);
+  --card: var(--ht-raise);
+  --card-foreground: var(--ht-fg);
+  --muted: var(--ht-bg);
+
+  --ht-mono: var(--font-ht-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  position: relative;
+  background: var(--ht-bg);
+  color: var(--ht-fg);
+  font-family: var(--ht-mono);
+  font-variation-settings: "wdth" 87.5;
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  font-feature-settings: "calt" 0;
+}
+
+.dark .ht {
+  --ht-bg: #0d1220;
+  --ht-raise: #131a2b;
+  --ht-fg: #d4dae6;
+  --ht-dim: #8b94aa;
+  --ht-faint: #5d6680;
+  --ht-rule: #232b42;
+  --ht-blue: #82a9ff;
+  --ht-green: #8ed39f;
+  --ht-amber: #eab565;
+  --ht-magenta: #d29dff;
+  --ht-cyan: #6fd0d8;
+  --ht-red: #ff808c;
+  --ht-sel: rgb(130 169 255 / 0.22);
+  --ht-shadow: 0 -1px 0 var(--ht-rule), 0 -16px 40px -20px rgb(0 0 0 / 0.7);
+  --primary-foreground: #0d1220;
+}
+
+@media (min-width: 640px) {
+  .ht {
+    font-size: 0.875rem;
+  }
+}
+
+.ht ::selection {
+  background: var(--ht-sel);
+}
+
+/* ── Links and focus ──────────────────────────────────────────────── */
+
+.ht a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--ht-cyan) 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: color 120ms ease, text-decoration-color 120ms ease;
+}
+
+.ht a:hover {
+  color: var(--ht-cyan);
+  text-decoration-color: currentColor;
+}
+
+.ht :is(a, button, summary, input, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ht-blue);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.ht section[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.ht kbd {
+  font-family: inherit;
+  font-size: 0.85em;
+  padding: 0.05em 0.45em;
+  border: 1px solid var(--ht-rule);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--ht-raise);
+}
+
+.ht .ht-dim {
+  color: var(--ht-dim);
+}
+
+/* ── Frame ────────────────────────────────────────────────────────── */
+
+.ht-frame {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 3rem 1rem 2rem;
+}
+
+@media (min-width: 768px) {
+  .ht-frame {
+    padding: 3.5rem 2rem 3rem;
+  }
+}
+
+.ht-cmdline {
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1.6;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ht-ps {
+  color: var(--ht-blue);
+  font-weight: 600;
+}
+
+.ht-cmd {
+  font-weight: 600;
+}
+
+.ht-comment {
+  color: var(--ht-dim);
+  white-space: nowrap;
+}
+
+/* ── Hero: whoami ─────────────────────────────────────────────────── */
+
+.ht-hero {
+  max-width: 62rem;
+  padding-bottom: 3.5rem;
+}
+
+.ht-hero-cmd {
+  margin-bottom: 1.25rem;
+}
+
+.ht-type {
+  display: inline-block;
+  vertical-align: bottom;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ht-whoami {
+  font-variation-settings: "wdth" 100;
+  font-size: clamp(1rem, 0.9rem + 0.6vw, 1.35rem);
+  font-weight: 700;
+  color: var(--ht-green);
+  margin: 0 0 1rem;
+}
+
+.ht-title {
+  font-variation-settings: "wdth" 112.5;
+  font-weight: 800;
+  font-size: clamp(1.85rem, 0.8rem + 3.6vw, 3.9rem);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  max-width: 23ch;
+  margin: 0 0 2.5rem;
+  text-wrap: balance;
+}
+
+.ht-facts {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 2rem;
+  max-width: 68ch;
+}
+
+.ht-facts > div {
+  display: grid;
+  grid-template-columns: 8ch 1fr;
+  gap: 1ch;
+}
+
+.ht-facts dt {
+  color: var(--ht-amber);
+}
+
+.ht-facts dd {
+  margin: 0;
+}
+
+.ht-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.ht a.ht-key {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--ht-rule);
+  border-radius: 6px;
+  background: var(--ht-raise);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.ht a.ht-key::before {
+  content: "./";
+  color: var(--ht-faint);
+}
+
+.ht a.ht-key:hover {
+  border-color: var(--ht-cyan);
+}
+
+.ht a.ht-key-primary {
+  background: var(--ht-fg);
+  border-color: var(--ht-fg);
+  color: var(--ht-bg);
+}
+
+.ht a.ht-key-primary::before {
+  color: color-mix(in srgb, var(--ht-bg) 60%, transparent);
+}
+
+.ht a.ht-key-primary:hover {
+  color: var(--ht-bg);
+  background: var(--ht-blue);
+  border-color: var(--ht-blue);
+}
+
+.ht-hint {
+  color: var(--ht-dim);
+  margin: 0;
+}
+
+/* One orchestrated moment: `whoami` types, then its output prints. */
+@media (prefers-reduced-motion: no-preference) {
+  .ht-type {
+    width: 0;
+    animation: ht-type 380ms steps(var(--n)) 150ms forwards;
+  }
+
+  .ht-reveal {
+    opacity: 0;
+    animation: ht-print 260ms ease-out forwards;
+    animation-delay: calc(560ms + var(--d) * 70ms);
+  }
+}
+
+@keyframes ht-type {
+  to {
+    width: calc(var(--n) * 1ch);
+  }
+}
+
+@keyframes ht-print {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Session grid ─────────────────────────────────────────────────── */
+
+.ht-grid {
+  display: grid;
+  gap: 0;
+}
+
+@media (min-width: 1024px) {
+  .ht-grid {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 4rem;
+  }
+
+  .ht-pane {
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+    padding-left: 2rem;
+    border-left: 1px dashed var(--ht-rule);
+  }
+}
+
+.ht-block {
+  padding: 2.25rem 0;
+  border-top: 1px dashed var(--ht-rule);
+  scroll-margin-top: 4.5rem;
+}
+
+.ht-pane .ht-block:first-child {
+  border-top: 1px dashed var(--ht-rule);
+}
+
+@media (min-width: 1024px) {
+  .ht-pane .ht-block:first-child {
+    border-top: 0;
+  }
+}
+
+.ht-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1.1rem;
+}
+
+.ht a.ht-more {
+  color: var(--ht-cyan);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ht a.ht-more:hover {
+  text-decoration: underline;
+}
+
+.ht-out {
+  max-width: 72ch;
+}
+
+.ht-prose {
+  font-variation-settings: "wdth" 87.5;
+  margin: 0 0 0.9rem;
+  max-width: 68ch;
+}
+
+.ht-prose:last-child {
+  margin-bottom: 0;
+}
+
+/* ── git log ──────────────────────────────────────────────────────── */
+
+.ht-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ht-commit {
+  position: relative;
+  padding: 0 0 1.6rem 2ch;
+}
+
+/* The graph rail: `|` running between `*` nodes. */
+.ht-commit::before {
+  content: "";
+  position: absolute;
+  left: 0.3ch;
+  top: 0.9em;
+  bottom: -0.2em;
+  border-left: 1px solid var(--ht-rule);
+}
+
+.ht-commit::after {
+  content: "*";
+  position: absolute;
+  left: -0.05ch;
+  top: 0;
+  color: var(--ht-amber);
+  font-weight: 700;
+  background: var(--ht-bg);
+  line-height: 1.75;
+}
+
+.ht-commit:first-child::after {
+  color: var(--ht-magenta);
+}
+
+.ht-commit:last-child {
+  padding-bottom: 0;
+}
+
+.ht-commit:last-child::before {
+  display: none;
+}
+
+.ht-commit-head {
+  margin: 0;
+}
+
+.ht-when {
+  color: var(--ht-amber);
+}
+
+.ht-ref {
+  color: var(--ht-green);
+}
+
+.ht-ref-old {
+  color: var(--ht-dim);
+}
+
+.ht-head {
+  color: var(--ht-magenta);
+  font-weight: 700;
+}
+
+.ht-commit-title {
+  font-size: 1.08em;
+  font-weight: 650;
+  line-height: 1.5;
+  margin: 0.1rem 0 0.35rem;
+}
+
+.ht-at {
+  font-weight: 400;
+  color: var(--ht-dim);
+}
+
+.ht-at a {
+  color: var(--ht-fg);
+}
+
+.ht-bullets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ht-bullets li {
+  position: relative;
+  padding-left: 2ch;
+}
+
+.ht-bullets li::before {
+  content: "-";
+  position: absolute;
+  left: 0;
+  color: var(--ht-faint);
+}
+
+.ht-details {
+  margin-top: 0.5rem;
+}
+
+.ht-details summary {
+  cursor: pointer;
+  color: var(--ht-cyan);
+  width: fit-content;
+  list-style: none;
+}
+
+.ht-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.ht-details summary::before {
+  content: "+ ";
+  color: var(--ht-faint);
+}
+
+.ht-details[open] summary::before {
+  content: "- ";
+}
+
+.ht-bullets-full {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 2px solid var(--ht-rule);
+  background: var(--ht-raise);
+  border-radius: 0 6px 6px 0;
+}
+
+.ht-bullets-full li + li {
+  margin-top: 0.4rem;
+}
+
+/* ── ls listings (projects, writing) ──────────────────────────────── */
+
+.ht-ls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.6rem;
+}
+
+.ht-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2ch;
+  margin: 0;
+  color: var(--ht-dim);
+}
+
+.ht-entry-meta time {
+  color: var(--ht-amber);
+}
+
+.ht-status {
+  color: var(--ht-dim);
+}
+
+.ht-status::before {
+  content: "● ";
+  font-size: 0.8em;
+}
+
+.ht-status-active {
+  color: var(--ht-green);
+}
+
+.ht-status-experimental,
+.ht-status-paused {
+  color: var(--ht-amber);
+}
+
+.ht-entry-title {
+  font-size: 1.12em;
+  font-weight: 650;
+  line-height: 1.45;
+  margin: 0.15rem 0 0.2rem;
+  text-wrap: pretty;
+}
+
+.ht-entry-title a {
+  text-decoration-color: transparent;
+}
+
+.ht-entry-title a:hover {
+  text-decoration-color: currentColor;
+}
+
+.ht-entry-line {
+  margin: 0;
+}
+
+.ht-entry-desc {
+  margin: 0.15rem 0 0;
+  color: var(--ht-dim);
+  max-width: 68ch;
+}
+
+.ht-entry-links {
+  display: flex;
+  gap: 2ch;
+  margin: 0.35rem 0 0;
+}
+
+.ht-entry-links a {
+  color: var(--ht-cyan);
+}
+
+/* ── now, topics ──────────────────────────────────────────────────── */
+
+.ht-now {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ht-now li {
+  display: grid;
+  grid-template-columns: 11ch 1fr;
+  gap: 1ch;
+}
+
+.ht-now time {
+  color: var(--ht-amber);
+}
+
+.ht-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ht-tree li {
+  position: relative;
+  padding-left: 4ch;
+  display: grid;
+  margin-bottom: 0.55rem;
+}
+
+.ht-tree li::before {
+  content: "├──";
+  position: absolute;
+  left: 0;
+  color: var(--ht-faint);
+}
+
+.ht-tree li:last-child::before {
+  content: "└──";
+}
+
+.ht-tree a {
+  font-weight: 600;
+  width: fit-content;
+}
+
+/* ── side pane: stack.toml, ranks.txt ─────────────────────────────── */
+
+.ht-toml {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ht-toml dt {
+  color: var(--ht-magenta);
+}
+
+.ht-toml dd {
+  margin: 0;
+  word-spacing: 0.4ch;
+}
+
+.ht-ranks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ht-ranks li {
+  display: grid;
+}
+
+.ht-ranks a,
+.ht-rank-plain {
+  font-weight: 600;
+  width: fit-content;
+}
+
+/* ── subscribe ────────────────────────────────────────────────────── */
+
+.ht-subscribe {
+  margin-bottom: 1rem;
+}
+
+.ht-subscribe .ht-cmdline {
+  margin-bottom: 1.1rem;
+}
+
+.ht-subscribe-body {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ht-newsletter input {
+  font-family: inherit;
+  font-size: 0.95em;
+}
+
+.ht-newsletter button {
+  font-family: inherit;
+}
+
+/* ── Prompt dock ──────────────────────────────────────────────────── */
+
+.ht-dock-wrap {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  padding: 0 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .ht-dock-wrap {
+    padding: 0 2rem 1rem;
+  }
+}
+
+.ht-dock,
+.ht-shell {
+  pointer-events: auto;
+  position: relative;
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.ht-dock {
+  background: var(--ht-raise);
+  border: 1px solid var(--ht-rule);
+  border-radius: 10px;
+  box-shadow: var(--ht-shadow);
+}
+
+.ht-echo {
+  display: grid;
+  padding: 0 1rem;
+}
+
+.ht-echo:not(:empty) {
+  padding: 0.55rem 1rem 0;
+}
+
+.ht-echo-in {
+  color: var(--ht-dim);
+}
+
+.ht-echo-out {
+  overflow-wrap: anywhere;
+}
+
+.ht-tone-ok {
+  color: var(--ht-green);
+}
+
+.ht-tone-info {
+  color: var(--ht-fg);
+}
+
+.ht-tone-error {
+  color: var(--ht-red);
+}
+
+.ht-prompt {
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  padding: 0.35rem 0.5rem 0.35rem 1rem;
+  min-height: 3rem;
+}
+
+.ht-ps1 {
+  white-space: nowrap;
+  font-weight: 600;
+  cursor: text;
+}
+
+.ht-ps1-user {
+  color: var(--ht-green);
+}
+
+.ht-ps1-host {
+  color: var(--ht-dim);
+}
+
+.ht-ps1-cwd {
+  color: var(--ht-blue);
+}
+
+@media (max-width: 479px) {
+  .ht-ps1-user,
+  .ht-ps1-host {
+    display: none;
+  }
+}
+
+.ht-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: inherit;
+  /* 16px on small screens stops iOS from zooming the page on focus. */
+  font-size: max(16px, 1em);
+  color: var(--ht-fg);
+  caret-color: var(--ht-magenta);
+  padding: 0.4rem 0;
+}
+
+@media (min-width: 640px) {
+  .ht-input {
+    font-size: 1em;
+  }
+}
+
+.ht .ht-input:focus-visible {
+  outline: none;
+}
+
+.ht-prompt:focus-within {
+  box-shadow: inset 0 -2px 0 var(--ht-blue);
+  border-radius: 0 0 9px 9px;
+}
+
+.ht-input::placeholder {
+  color: var(--ht-faint);
+}
+
+.ht-kbd {
+  display: none;
+  gap: 0.5ch;
+  border: 0;
+  background: none;
+  color: var(--ht-faint);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (min-width: 640px) {
+  .ht-kbd {
+    display: inline-flex;
+  }
+}
+
+.ht-kbd > span {
+  padding: 0.05em 0.45em;
+  border: 1px solid var(--ht-rule);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+.ht-options {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: calc(100% + 0.4rem);
+  max-height: min(24rem, 52svh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--ht-raise);
+  border: 1px solid var(--ht-rule);
+  border-radius: 10px;
+  box-shadow: var(--ht-shadow);
+}
+
+.ht-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0.4rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .ht-option {
+    grid-template-columns: minmax(0, 26ch) minmax(0, 1fr);
+    gap: 2ch;
+  }
+}
+
+.ht-option[aria-selected="true"] {
+  background: var(--ht-sel);
+}
+
+.ht-option-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ht-option-arg {
+  color: var(--ht-faint);
+  font-weight: 400;
+}
+
+.ht-option-hint {
+  color: var(--ht-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Interactive shell (lazy) ─────────────────────────────────────── */
+
+.ht-shell {
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--ht-rule);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--ht-raise);
+  box-shadow: var(--ht-shadow);
+}
+
+.ht-shell-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  color: var(--ht-dim);
+  border-bottom: 1px solid var(--ht-rule);
+}
+
+.ht-shell-close {
+  font: inherit;
+  color: var(--ht-cyan);
+  background: none;
+  border: 1px solid var(--ht-rule);
+  border-radius: 6px;
+  padding: 0.2rem 0.7rem;
+  cursor: pointer;
+}
+
+.ht-shell > div[role="region"] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  height: min(420px, 55svh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ht a {
+    transition: none;
+  }
+}
