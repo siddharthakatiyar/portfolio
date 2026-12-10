@@ -1,0 +1,171 @@
+/*
+ * Homepage-only tokens and the few effects Tailwind utilities cannot express.
+ * Ground stays on the site's --background so the shared header and footer sit
+ * on the same paper; ink, rules and the single accent are tuned here.
+ */
+.root {
+  --ed-ink: oklch(0.2 0.018 262);
+  --ed-ink-2: oklch(0.42 0.02 262);
+  --ed-rule: oklch(0.2 0.018 262 / 0.14);
+  --ed-rule-strong: oklch(0.2 0.018 262 / 0.9);
+  --ed-accent: oklch(0.47 0.19 263);
+  --ed-accent-wash: oklch(0.47 0.19 263 / 0.09);
+  --ed-serif: var(--font-ed-serif), "STIX Two Text", Georgia, "Times New Roman", serif;
+  --ed-mono: var(--font-ed-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  color: var(--ed-ink);
+  font-feature-settings: "kern", "liga";
+  text-rendering: optimizeLegibility;
+}
+
+:global(.dark) .root {
+  --ed-ink: oklch(0.94 0.008 255);
+  --ed-ink-2: oklch(0.74 0.014 258);
+  --ed-rule: oklch(0.94 0.008 255 / 0.13);
+  --ed-rule-strong: oklch(0.94 0.008 255 / 0.75);
+  --ed-accent: oklch(0.77 0.12 254);
+  --ed-accent-wash: oklch(0.77 0.12 254 / 0.12);
+}
+
+.root ::selection {
+  background: var(--ed-accent);
+  color: var(--background);
+}
+
+.serif {
+  font-family: var(--ed-serif);
+  font-optical-sizing: auto;
+}
+
+.mono {
+  font-family: var(--ed-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "calt" 0;
+}
+
+/* Links: ink text, accent underline that thickens on hover. */
+.link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-thickness 160ms ease-out, color 160ms ease-out;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+  color: var(--ed-accent);
+}
+
+/* Titles that are links: no underline until hover, so the page reads as type. */
+.titleLink {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color 200ms ease-out;
+}
+
+.titleLink:hover {
+  text-decoration-color: var(--ed-accent);
+}
+
+.root a:focus-visible,
+.root button:focus-visible,
+.root input:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/* Footnote markers in the standfirst. */
+.noteRef {
+  font-family: var(--ed-mono);
+  font-size: 0.55em;
+  line-height: 0;
+  vertical-align: super;
+  margin-inline-start: 0.08em;
+  color: var(--ed-accent);
+  text-decoration: none;
+  padding: 0 0.12em;
+}
+
+.noteRef:hover {
+  background: var(--ed-accent-wash);
+}
+
+.note:target {
+  background: var(--ed-accent-wash);
+  box-shadow: 0 0 0 0.5rem var(--ed-accent-wash);
+}
+
+/* The newsletter form, re-set in the page's own vocabulary. */
+.subscribe input[type="email"] {
+  height: 2.75rem;
+  max-width: none;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ed-rule-strong);
+  background: transparent;
+  padding-inline: 0;
+  font-size: 1.0625rem;
+  box-shadow: none;
+}
+
+.subscribe input[type="email"]:focus-visible {
+  border-bottom-color: var(--ed-accent);
+  box-shadow: 0 1px 0 0 var(--ed-accent);
+  outline: none;
+}
+
+.subscribe input[type="email"]::placeholder {
+  color: var(--ed-ink-2);
+}
+
+.subscribe button[type="submit"] {
+  height: 2.75rem;
+  border-radius: 0;
+  padding-inline: 1.25rem;
+  background: var(--ed-ink);
+  color: var(--background);
+  font-weight: 500;
+  transition: background-color 160ms ease-out;
+}
+
+.subscribe button[type="submit"]:hover {
+  background: var(--ed-accent);
+}
+
+.subscribe form {
+  gap: 1rem;
+}
+
+.subscribe > div {
+  max-width: 30rem;
+}
+
+/* The one authored motion: rules are drawn, the way a page is ruled before it is set. */
+@media (prefers-reduced-motion: no-preference) {
+  .drawRule {
+    transform-origin: left center;
+    animation: draw 1100ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .drawOnView {
+      transform-origin: left center;
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

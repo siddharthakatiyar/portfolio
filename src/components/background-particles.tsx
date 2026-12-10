@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 
-/** Long-form pages stay calm: no particles on posts, notes or project case studies. */
-const QUIET = /^\/(blog|notes|projects)\/[^/]+/;
+/** Long-form pages and the editorial homepage stay calm: no particles there. */
+const QUIET = /^\/$|^\/(blog|notes|projects)\/[^/]+/;
 
 const MAX_PARTICLES = 60;
 const LINK_DISTANCE = 140;
